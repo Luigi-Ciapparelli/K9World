@@ -21,8 +21,12 @@
 .pc-no-results h3 {font-size:1.2rem;font-weight:700}
 .pc-no-results h3+p {color:var(--pc-muted-600);line-height:1.55;margin:.4rem 0 1rem}
 .pc-no-results>div {display:flex;gap:.7rem;flex-wrap:wrap}
+.pc-lesson-return {display:inline-flex;align-items:center;min-height:44px;color:var(--pc-forest-900);font-weight:650;text-decoration:underline;text-underline-offset:.18em}
 .pc-search-jump {display:none}
 @media(max-width:600px){
+  .pc-lesson-result .pc-result-photo {position:absolute;inset-block-start:1.25rem;inset-inline-end:1.25rem}
+  .pc-lesson-result .pc-result-photo>div {width:2.75rem;height:2.75rem;border-radius:.75rem;font-size:1.1rem}
+  .pc-lesson-result .pc-result-kind {padding-inline-end:3.25rem;min-height:2.75rem}
   .pc-search-retry {min-width:44px;min-height:44px}
   .pc-search-jump {display:block;min-height:44px;margin-top:6px}
   .pc-search-jump a {display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--pc-forest-700);text-decoration:underline;text-underline-offset:.2em}
