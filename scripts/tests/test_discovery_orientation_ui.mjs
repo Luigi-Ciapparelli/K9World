@@ -16,7 +16,7 @@ try{
  browser=await chromium.launch({headless:true,...(process.env.PC_CHROMIUM_PATH?{executablePath:process.env.PC_CHROMIUM_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
  if(shots) await mkdir(shots,{recursive:true});
  for(const [width,height] of [[375,667],[1440,900]]) for(const theme of ['light','dark']){
-  const ctx=await browser.newContext({viewport:{width,height},locale:'it-IT',colorScheme:theme,serviceWorkers:'block'});
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:width===375,locale:'it-IT',colorScheme:theme,serviceWorkers:'block'});
   const p=await ctx.newPage();p.setDefaultTimeout(9000);
   let response='empty',release;const responseGate=new Promise(resolve=>{release=resolve;});let query;const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -37,6 +37,7 @@ try{
   const snap=async name=>{if(shots)await p.screenshot({path:join(shots,name+'-'+width+'-'+theme+'.png'),animations:'disabled'});};
   const empty=()=>p.getByRole('region',{name:'Nessun risultato',exact:true});
   const contact = p.getByRole('link', { name: 'Scrivi alla redazione', exact: true });
+  const jump = p.getByRole('link', { name: 'Vai all’esito della ricerca', exact: true });
   if(baseline){
     await p.goto(base+'/search');await p.getByText(/Nessun risultato corrisponde|Nessun risultato per questa ricerca/).first().waitFor();await snap('discovery');
     await p.goto(base+'/prima-del-cane');await p.getByRole('heading',{name:'Qual è il tuo rapporto attuale con i cani?'}).waitFor();await snap('before-dog');
@@ -46,6 +47,30 @@ try{
   assert.equal(await contact.count(), 0, 'No editorial contact when opening the directory');
   await p.getByRole('button', { name: 'Cerca', exact: true }).click();
   await contact.waitFor();
+  if (width === 375) {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    for (const entry of ['form', 'direct']) {
+      if (entry === 'direct') await p.goto(base + '/search?type=trainer&address=Pennabilli%20(RN)');
+      await jump.waitFor();
+      const jumpBounds = await jump.boundingBox();
+      assert.ok(jumpBounds.y >= 0 && jumpBounds.y + jumpBounds.height <= height);
+      assert.ok(jumpBounds.height >= 44, 'The link can be tapped without zooming');
+      if (entry === 'direct') await jump.tap();
+      else { await jump.focus(); await jump.press('Enter'); }
+      const heading = p.getByRole('heading', { name: 'Risultati della ricerca', exact: true });
+      assert.ok(await heading.evaluate(el => document.activeElement === el), 'Move keyboard focus to the results');
+      const headerBox = await p.locator('.pc-site-header').boundingBox();
+      const titleBox = await heading.boundingBox();
+      assert.ok(titleBox.y >= headerBox.y + headerBox.height && titleBox.y + titleBox.height <= height,
+        'Keep the results title visible below the sticky navigation');
+      const contactBounds = await contact.boundingBox();
+      assert.ok(contactBounds.y >= 0 && contactBounds.y + contactBounds.height <= height);
+      await p.keyboard.press('Tab');
+      assert.ok(await contact.evaluate(el => document.activeElement === el), 'Continue into the result actions');
+    }
+  } else {
+    assert.equal(await jump.isVisible(), false, 'No extra shortcut on desktop');
+  }
   assert.match(new URL(await contact.getAttribute('href')).searchParams.get('body'), /educazione|addestramento/i);
   assert.equal(await p.getByLabel('Ordina per').count(),0);assert.equal(await p.getByRole('button',{name:'Azzera filtri',exact:true}).count(),0);
   if (width === 375 && theme === 'light') {
@@ -104,6 +129,7 @@ try{
   response='hold';
   const received = p.waitForRequest(r=>r.url().endsWith('/search_public_professionals') && r.postDataJSON()?.p_zone_text==='Comune dimostrativo');
   await city.fill('Comune dimostrativo');await city.press('Enter');await p.getByText('Caricamento dei risultati…',{exact:true}).waitFor();
+  assert.equal(await jump.isVisible(), false, 'Skip link stays unavailable until the response arrives');
   assert.equal(await empty().count(),0);
   assert.equal(await contact.count(), 0, 'Still loading');
   await received;response='two';release();await p.getByRole('heading',{name:'Educatore demo A'}).waitFor();await p.getByLabel('Ordina per').selectOption('experience');assert.match(await p.getByRole('article').first().innerText(),/Educatrice demo B/);

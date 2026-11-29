@@ -316,6 +316,11 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
         <header className="pc-discovery-heading">
           <h1 className="pc-display">{sport ? 'Sport cinofili' : exhibitions ? 'Esposizioni' : 'Trova aiuto per il cane'}</h1>
           <p>{sport ? 'Scegli una disciplina e cerca chi la insegna nella tua zona.' : exhibitions ? 'Trova un handler per il ring o un toelettatore, anche per la cura quotidiana.' : 'Trova un addestratore, un educatore o una pensione nella tua zona.'}</p>
+          {!unsupportedCategory && !invalidTrainingFocus && (submittedSearch || filtered.length > 0) && (
+            <div className="pc-search-jump">
+              {!loading && <a href="#esito-ricerca">Vai all’esito della ricerca</a>}
+            </div>
+          )}
         </header>
         {exhibitions && qs.get('moved') === 'exhibitions' && <p role="status" className="pc-card p-4 mb-4">Toelettatura e handler sono ora in Esposizioni. Abbiamo mantenuto la zona della tua ricerca.</p>}
         {unsupportedCategory && <div role="status" className="pc-card p-5 mb-4">
@@ -453,7 +458,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
                 <div>
 
-                  <h2 className="pc-display text-3xl md:text-4xl font-semibold text-[var(--pc-ink-950)] mt-2">
+                  <h2 id="esito-ricerca" tabIndex={-1} className="pc-display text-3xl md:text-4xl font-semibold text-[var(--pc-ink-950)] mt-2">
                     {loading || loadError || !filtered.length ? 'Risultati della ricerca' : `${resultsLabel} ${titleLocation}`}
                   </h2>
 

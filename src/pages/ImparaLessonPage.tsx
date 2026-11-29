@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Download,
 import { STAGE_1_LESSONS, getStage1Lesson, type ImparaActivity, type ImparaLesson } from '../lib/imparaContent';
 import { downloadText, labPassed, learningKey, lessonStatus, notebookText, passScore, scoreQuiz, type ActivityDraft } from '../lib/imparaProgress';
 import { useImparaProgress } from '../lib/useImparaProgress';
+import { withJourneyContext } from '../lib/journeyContext';
 import { RouteLink } from '../components/RouteLink';
 import { useRouter } from '../lib/RouterContext';
 import { TimingLab } from '../components/impara/TimingLab';
@@ -65,9 +66,18 @@ function Lesson({lesson}:{lesson:ImparaLesson}) {
             </form>}
             <p className="im-small">Questa autoverifica non conferisce una qualifica né certifica competenze pratiche.</p>
           </section>}
+          <section className="im-panel" aria-labelledby="lesson-help-title">
+            <h2 id="lesson-help-title">Vuoi parlarne con un professionista?</h2>
+            <p>Cerca un educatore nella tua zona.</p>
+            <div className="im-actions">
+              <RouteLink className="im-button secondary" to={withJourneyContext('/search?type=trainer', { source: 'impara', topic: lesson.slug })}>
+                Trova aiuto per il cane<ArrowRight size={17} aria-hidden="true" />
+              </RouteLink>
+            </div>
+          </section>
           <div className="im-lesson-navigation"><button className="im-link" onClick={()=>lesson.order>1?navigate(`/impara/stage-1/${STAGE_1_LESSONS[lesson.order-2].slug}`):navigate('/impara')}><ArrowLeft size={16}/>{lesson.order>1?'Lezione precedente':'Il percorso'}</button>{next?<RouteLink className="im-link" to={`/impara/stage-1/${next.slug}`}>Lezione successiva<ArrowRight size={16}/></RouteLink>:<button className="im-link" onClick={()=>navigate('/impara')}>Riepilogo percorso<BookOpen size={16}/></button>}</div>
         </div>
-        <aside className="im-outline"><p className="im-eyebrow">IN QUESTA LEZIONE</p><h2>Una cosa utile,<br/>da portare con te.</h2><ul>{lesson.objectives.map(o=><li key={o}><Check size={15}/>{o}</li>)}</ul><progress value={done} max={total} aria-label="Avanzamento della lezione"/><p className="im-small">{done} di {total} passaggi completati</p><div className="im-aside-help"><p>Vuoi lavorarci con qualcuno?</p><button className="im-link" onClick={()=>navigate(`/search?type=trainer&from=impara&topic=${encodeURIComponent(lesson.slug)}`)}>Trova un addestratore<ArrowRight size={16}/></button></div></aside>
+        <aside className="im-outline"><p className="im-eyebrow">IN QUESTA LEZIONE</p><h2>Una cosa utile,<br/>da portare con te.</h2><ul>{lesson.objectives.map(o=><li key={o}><Check size={15}/>{o}</li>)}</ul><progress value={done} max={total} aria-label="Avanzamento della lezione"/><p className="im-small">{done} di {total} passaggi completati</p></aside>
       </div>
     </div>
   </main>;
