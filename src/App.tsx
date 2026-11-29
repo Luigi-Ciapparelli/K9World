@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { RouterProvider, useRouter } from './lib/RouterContext';
 import { Navbar } from './components/Navbar';
+import { OwnerAreaNav } from './components/OwnerAreaNav';
 import { AccountProfileRecovery } from './components/AccountProfileRecovery';
 import { Chatbot } from './components/Chatbot';
 import { AccountLegalLinks, Footer } from './components/Footer';
@@ -39,6 +40,8 @@ const ProfessionalProfile = lazy(() =>
 const FciGroupPage = lazy(() =>
   import('./pages/FciGroupPage').then((module) => ({ default: module.FciGroupPage }))
 );
+const BreedIndexPage = lazy(() => import('./pages/BreedIndexPage').then(m => ({default:m.BreedIndexPage})));
+const AboutPage = lazy(() => import('./pages/LegalPages').then(m=>({default:m.AboutPage})));
 const BreedPage = lazy(() =>
   import('./pages/BreedPage').then((module) => ({ default: module.BreedPage }))
 );
@@ -222,6 +225,8 @@ function AppShell() {
     const group = Number(basePath.slice('/gruppi-fci/'.length));
     content = <FciGroupPage group={group} />;
   }
+  else if (basePath === '/razze') content = <BreedIndexPage />;
+  else if (basePath === '/chi-siamo') content = <AboutPage />;
   else if (basePath.startsWith('/razze/')) {
     const slug = basePath.slice('/razze/'.length);
     content = <BreedPage slug={slug} />;
@@ -270,11 +275,12 @@ function AppShell() {
 
   const inStudio = (isProRoute && ['professional', 'admin'].includes(profile?.role || '')) ||
     (profile?.role === 'professional' && ['/account/centres', '/account/centre-agenda'].includes(basePath));
-  const showFooter = !inStudio && !/^\/(owner|pro|admin)(\/|$)/.test(basePath);
+  const inOwner = isOwnerRoute || (profile?.role === 'owner' && isAccountRoute);
+  const showFooter = !isProtectedRoute;
 
   return (
     <>
-      {!inStudio && <Navbar />}
+      {inOwner ? <OwnerAreaNav/> : !inStudio && <Navbar />}
       <ConnectionNotice />
       <PageErrorBoundary key={`${user?.id || 'visitor'}:${basePath}`}>
       <Suspense fallback={<PageLoading />}>

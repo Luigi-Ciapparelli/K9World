@@ -6,11 +6,18 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {"source":"/:path*","has":[{"type":"host","value":"portalecinofilo.it"}],"destination":"https://www.portalecinofilo.com/:path*","permanent":true},
+    {"source":"/:path*","has":[{"type":"host","value":"www.portalecinofilo.it"}],"destination":"https://www.portalecinofilo.com/:path*","permanent":true},
+    {"source":"/:path*","has":[{"type":"host","value":"portalecinofilo.com"}],"destination":"https://www.portalecinofilo.com/:path*","permanent":true},
     {"source": "/services", "destination": "/search?type=trainer", "permanent": true},
     {"source": "/become-a-pro", "destination": "/become-pro", "permanent": true}
   ],
+  "functions": {"api/indice-pubblico.js": {"includeFiles":"public/data/italian-cities.json"}},
   "rewrites": [
-    {"source": "/p/:id", "destination": "/profile-shell"},
+    {"source": "/sitemap-professionisti.xml", "destination": "/api/indice-pubblico?mode=map"},
+    {"source": "/professionisti-in", "destination": "/api/indice-pubblico?mode=towns"},
+    {"source": "/professionisti-in/:city", "destination": "/api/indice-pubblico?mode=town&value=:city"},
+    {"source": "/p/:id", "destination": "/api/indice-pubblico?mode=profile&value=:id"},
     {"source": "/pro/:path*", "destination": "/app-shell"},
     {"source": "/owner/:path*", "destination": "/app-shell"},
     {"source": "/admin/:path*", "destination": "/app-shell"},
@@ -28,6 +35,7 @@
     {"source": "/pro/:path*", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Cache-Control", "value": "no-store"}]},
     {"source": "/owner/:path*", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Cache-Control", "value": "no-store"}]},
     {"source": "/admin/:path*", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Cache-Control", "value": "no-store"}]},
+    {"source": "/profile-entry.:ext", "headers": [{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
     {"source": "/sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
     {"source": "/signin", "headers": [{"key": "Cache-Control", "value": "no-store"}]},
     {"source": "/signup", "headers": [{"key": "Cache-Control", "value": "no-store"}]},

@@ -219,7 +219,7 @@ export function BookingConversationDialog({ bookingId, professional, requestNote
             if (template && (!body.trim() || window.confirm('Sostituire il testo scritto con questo modello?'))) setBody(template.body);
           }} className="mt-1 block w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"><option value="">Scegli un testo salvato…</option>{templates.map((template) => <option key={template.id} value={template.id}>{template.title}</option>)}</select></label>
           {templateError ? <p className="mt-1 text-xs text-rose-700">Modelli non caricati. <button type="button" onClick={() => setTemplateReload((value) => value + 1)} className="underline">Riprova</button></p>
-            : <p className="mt-1 text-xs text-stone-500">Gestisci i modelli in “Profilo e servizi”. Puoi modificare il testo prima dell’invio.</p>}
+            : <p className="mt-1 text-xs text-stone-500">Gestisci i modelli in “Profilo guidato”. Puoi modificare il testo prima dell’invio.</p>}
         </div>}
         <label className="text-sm font-semibold">Messaggio<textarea required={!uncertain} maxLength={4000} rows={3} value={body} disabled={sending || uncertain || accessChanged || Boolean(loadError) || loading} onChange={(event) => setBody(event.target.value)} className="mt-1 block w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" placeholder="Scrivi al cliente o al professionista…" /></label>
         <p className="mt-1 text-right text-xs text-stone-500">{body.length}/4000</p>

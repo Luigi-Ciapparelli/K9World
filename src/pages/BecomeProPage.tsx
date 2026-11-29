@@ -7,7 +7,7 @@ import {
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { useRouter } from '../lib/RouterContext';
+import { RouteLink } from '../components/RouteLink';
 import '../professional-public-page.css';
 
 const valuePoints = [
@@ -94,7 +94,7 @@ const faqs = [
 ];
 
 export function BecomeProPage() {
-  const { navigate } = useRouter();
+
 
   return (
     <main className="pc-pro-public">
@@ -113,13 +113,11 @@ export function BecomeProPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mt-8">
-              <button
-                type="button"
-                onClick={() => navigate('/signup?role=professional')}
+              <RouteLink to="/signup?role=professional"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#163D2A] px-6 py-3.5 font-semibold text-white hover:bg-[#235B40] transition"
               >
                 Crea il tuo profilo
-              </button>
+              </RouteLink>
 
               <a
                 href="#listino"
@@ -197,13 +195,11 @@ export function BecomeProPage() {
               saranno separati dai criteri di verifica e di ranking.
             </p>
 
-            <button
-              type="button"
-              onClick={() => navigate('/ranking')}
+            <RouteLink to="/ranking"
               className="mt-7 inline-flex items-center gap-2 text-[#E4EEE7] font-semibold underline underline-offset-4 hover:text-white"
             >
               Leggi i criteri di ranking
-            </button>
+            </RouteLink>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
@@ -317,10 +313,10 @@ export function BecomeProPage() {
 
         <div className="grid md:grid-cols-2 gap-4 mt-8">
           {faqs.map((faq) => (
-            <article key={faq.q} className="pc-card p-5">
-              <h3 className="font-bold">{faq.q}</h3>
+            <details key={faq.q} className="pc-card p-5">
+              <summary className="font-bold cursor-pointer">{faq.q}</summary>
               <p className="text-sm text-[#5D6961] mt-2 leading-relaxed">{faq.a}</p>
-            </article>
+            </details>
           ))}
         </div>
       </section>
@@ -340,13 +336,11 @@ export function BecomeProPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => navigate('/signup?role=professional')}
+          <RouteLink to="/signup?role=professional"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FFFEFA] text-[#163D2A] px-6 py-3.5 font-bold hover:bg-[#F5F1E7] transition shrink-0"
           >
             Crea il tuo profilo
-          </button>
+          </RouteLink>
         </div>
       </section>
     </main>

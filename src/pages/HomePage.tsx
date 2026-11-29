@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { BookOpen, MapPin, Search } from 'lucide-react';
 import { RouteLink } from '../components/RouteLink';
-import { AccountProfileRecovery } from '../components/AccountProfileRecovery';
-import { useAuth } from '../lib/AuthContext';
 import { useRouter } from '../lib/RouterContext';
 import { cityLabel, loadItalianCities, normalizeCitySearch, type ItalianCity } from '../lib/italianCities';
 import '../portal-home.css';
@@ -32,6 +30,7 @@ function NearbySearch() {
     event.preventDefault();
     const button = (event.nativeEvent as SubmitEvent).submitter;
     const query = new URLSearchParams({ type: button instanceof HTMLButtonElement && button.value === 'boarding' ? 'boarding' : 'trainer' });
+    query.set('cerca','1');
     const place = zone.trim();
     if (place) {
       query.set('address', place);
@@ -41,6 +40,7 @@ function NearbySearch() {
     navigate('/search?' + query.toString());
   };
   return <form action="/search" method="get" role="search" aria-label="Aiuto per il cane nella tua zona" className="pc-nearby" onSubmit={search}>
+    <input type="hidden" name="cerca" value="1" />
     <label htmlFor="home-comune">Il tuo comune <span>(facoltativo)</span></label>
     <div className="pc-nearby-line">
       <div className="pc-city-input"><MapPin size={19} aria-hidden="true" /><input id="home-comune" name="address" type="text" maxLength={120} list="home-comuni" placeholder="Es. Rimini" value={zone} onChange={e => changeZone(e.target.value)} autoComplete="off" /></div>
@@ -51,7 +51,7 @@ function NearbySearch() {
   </form>;
 }
 
-function PublicHomePage() {
+export function HomePage() {
   return <main className="pc-landing" id="main-content">
     <section className="pc-landing-hero pc-entry-container" aria-labelledby="home-title">
       <div className="pc-landing-intro">
@@ -74,7 +74,7 @@ function PublicHomePage() {
         <p className="pc-landing-kicker">Il quaderno di Impara</p><h2 id="field-title">Da provare insieme.</h2>
         <p className="pc-section-lead">Una scheda alla volta, con istruzioni gratuite da portare al campo o provare a casa.</p>
         <ul>{readings.map(item => <li key={item.slug}><RouteLink to={'/impara/esercizi/' + item.slug}><small>{item.context}</small><span>{item.title}</span><BookOpen aria-hidden="true" size={18} strokeWidth={1.6} /></RouteLink></li>)}</ul>
-        <RouteLink className="pc-text-link" to="/impara/esercizi">Tutti gli esercizi</RouteLink>
+        <RouteLink className="pc-text-link" to="/impara/esercizi">Tutti gli esercizi</RouteLink> <RouteLink className="pc-text-link pc-breeds-link" to="/razze">Esplora le razze</RouteLink>
       </section>
       <section className="pc-field-feature" aria-labelledby="practice-title">
         <RouteLink to="/impara/esercizi/piattaforma-shaping" aria-label="Leggi l’esercizio: Due zampe sulla piattaforma">
@@ -84,16 +84,4 @@ function PublicHomePage() {
       </section>
     </div>
   </main>;
-}
-
-export function HomePage() {
-  const { user, profile, loading } = useAuth();
-  const { navigate } = useRouter();
-  useEffect(() => {
-    if (loading || !user || !profile?.role) return;
-    navigate(profile.role === 'professional' ? '/pro' : profile.role === 'admin' ? '/admin' : '/owner');
-  }, [loading, user, profile?.role, navigate]);
-  if (!user) return <PublicHomePage />;
-  if (!loading && !profile) return <AccountProfileRecovery key={user.id} />;
-  return <main className="pc-entry-container py-12" aria-busy="true"><p role="status">Apro la tua area…</p></main>;
 }

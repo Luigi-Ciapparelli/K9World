@@ -7,10 +7,20 @@ import { BREED_GUIDES } from '../lib/breedGuides';
 
 export const SITE_URL = 'https://www.portalecinofilo.com';
 export const SITE_NAME = 'PortaleCinofilo';
-export const SOCIAL_IMAGE = `${SITE_URL}/brand/portalecinofilo-lockup.png`;
+export function socialCard(path:string) {
+  const [name,alt] = /^\/(razze|gruppi-fci)(?:\/|$)/.test(path) ? ['razze','Le razze e i gruppi FCI su PortaleCinofilo']
+    : path.startsWith('/impara') ? ['lezioni','Impara con PortaleCinofilo: lezioni ed esercizi']
+    : ['/prima-del-cane','/scegliere-allevatore'].includes(path) ? ['guida','PortaleCinofilo: una guida per la scelta del cane']
+    : path==='/become-pro' || path.startsWith('/p/') ? ['professionisti','Lo Studio dei professionisti di PortaleCinofilo']
+    : ['home','PortaleCinofilo: conoscere il cane e trovare aiuto'];
+  return {url:SITE_URL+'/media/share/'+name+'.jpg',alt};
+}
+export const SOCIAL_IMAGE = socialCard('/').url;
 export type PageMeta = { path: string; title: string; description: string; index: boolean; type?: string; parent?: string };
 const pages: PageMeta[] = [
   { path: '/', title: 'PortaleCinofilo | Educazione del cane e professionisti cinofili', description: 'Trova addestratori e pensioni nella tua zona, leggi lezioni gratuite e prova esercizi con il tuo cane. Scopri anche il gestionale per professionisti e centri cinofili.', index: true },
+  { path: '/chi-siamo', title:'Chi siamo | PortaleCinofilo', description:'Perché Luigi Ciapparelli ha creato PortaleCinofilo, come funziona la rete di professionisti e come contattare il progetto.', index:true, type:'AboutPage' },
+  { path: '/razze', title:'Razze canine e gruppi FCI | PortaleCinofilo', description:'Cerca una razza per nome o esplora i dieci gruppi FCI: schede, origini e domande utili per conoscere un cane.', index:true, type:'CollectionPage',parent:'/impara' },
   { path: '/impara', title: 'Educazione del cane: lezioni gratuite | PortaleCinofilo', description: 'Otto lezioni gratuite su bisogni, comportamento e apprendimento del cane. Letture, attività pratiche, shaping e autoverifiche per i proprietari.', index: true, type: 'CollectionPage' },
   { path: practicePath, title: 'Dal campo a casa: esercizi pratici per il cane | PortaleCinofilo', description: 'Schede gratuite per riprovare a casa quello che avete imparato al campo: primi giorni, vita in casa, passeggiate, segnali e cure quotidiane.', index: true, type: 'CollectionPage', parent:'/impara' },
   ...exerciseIndex.map(ex => ({path:exercisePath(ex.slug),title:ex.title+' | PortaleCinofilo',description:ex.aim,index:true,parent:practicePath})),
@@ -23,11 +33,11 @@ const pages: PageMeta[] = [
   { path: '/contact', title: 'Contatti | PortaleCinofilo', description: 'Contatta PortaleCinofilo: info@portalecinofilo.com, telefono +39 353 407 7841. Informazioni sul portale e segnalazioni.', index: true, type: 'ContactPage' },
   { path: '/ranking', title: 'Competenze, verifiche e criteri di ricerca | PortaleCinofilo', description: 'Come leggere profili, qualifiche e risultati sportivi su PortaleCinofilo. Dichiarazioni e informazioni verificate hanno significati distinti.', index: true },
   { path: '/privacy', title: 'Informativa privacy | PortaleCinofilo', description: 'Informativa sul trattamento dei dati personali e sui diritti degli utenti di PortaleCinofilo.', index: false },
-  { path: '/terms', title: 'Condizioni di utilizzo | PortaleCinofilo', description: 'Condizioni di utilizzo del portale e dei servizi di PortaleCinofilo.', index: false },
-  { path: '/cookies', title: 'Cookie e archiviazione locale | PortaleCinofilo', description: 'Informazioni su cookie e archiviazione locale utilizzati da PortaleCinofilo.', index: false },
-  { path: '/professional-terms', title: 'Condizioni per professionisti | PortaleCinofilo', description: 'Condizioni per la presenza e l’attività dei professionisti su PortaleCinofilo.', index: false },
+  { path: '/terms', title: 'Termini di utilizzo | PortaleCinofilo', description: 'Condizioni di utilizzo del portale e dei servizi di PortaleCinofilo.', index: false },
+  { path: '/cookies', title: 'Cookie e dati locali | PortaleCinofilo', description: 'Informazioni su cookie e archiviazione locale utilizzati da PortaleCinofilo.', index: false },
+  { path: '/professional-terms', title: 'Termini per i professionisti | PortaleCinofilo', description: 'Condizioni per la presenza e l’attività dei professionisti su PortaleCinofilo.', index: false },
   ...STAGE_1_LESSONS.map(lesson => ({ path: `/impara/stage-1/${lesson.slug}`, title: `${lesson.title} | PortaleCinofilo`, description: lesson.summary, index: true, type: 'LearningResource', parent: '/impara' })),
-  ...Object.entries(FCI_GROUP_NAMES).map(([group, name]) => ({ path: `/gruppi-fci/${group}`, title: `Gruppo FCI ${group}: ${name} | PortaleCinofilo`, description: FCI_GROUP_CONTENT[Number(group)].intro, index: true, parent: '/prima-del-cane', type: 'CollectionPage' })),
+  ...Object.entries(FCI_GROUP_NAMES).map(([group, name]) => ({ path: `/gruppi-fci/${group}`, title: `Gruppo FCI ${group}: ${name} | PortaleCinofilo`, description: FCI_GROUP_CONTENT[Number(group)].intro, index: true, parent: '/razze', type: 'CollectionPage' })),
   ...breeds.map(breed => {
     const guide = BREED_GUIDES[breed.slug];
     return { path: `/razze/${breed.slug}`, title: guide ? `${guide.title} | PortaleCinofilo` : `${breed.name}: gruppo FCI e bisogni | PortaleCinofilo`, description: guide?.description || `Conosci ${breed.name}: classificazione nel gruppo FCI ${breed.fciGroup}, contesto di selezione e domande utili sulla gestione. Con riferimenti ENCI.`, index: true, parent: `/gruppi-fci/${breed.fciGroup}` };
@@ -72,9 +82,11 @@ export function applyPageMetadata(page: PageMeta) {
     el.content = value;
   };
   set('description', page.description); set('robots', page.index ? 'index, follow, max-image-preview:large' : 'noindex, follow');
-  set('og:title', page.title, true); set('og:description', page.description, true); set('og:url', SITE_URL + page.path, true); set('og:image', SOCIAL_IMAGE, true);
+  const card=socialCard(page.path);
+  set('og:image:width','1200',true);set('og:image:height','630',true);set('og:image:alt',card.alt,true);set('twitter:image:alt',card.alt);
+  set('og:title', page.title, true); set('og:description', page.description, true); set('og:url', SITE_URL + page.path, true); set('og:image', card.url, true);
   set('og:type', 'website', true); set('og:site_name', SITE_NAME, true); set('og:locale', 'it_IT', true);
-  set('twitter:card', 'summary_large_image'); set('twitter:title', page.title); set('twitter:description', page.description); set('twitter:image', SOCIAL_IMAGE);
+  set('twitter:card', 'summary_large_image'); set('twitter:title', page.title); set('twitter:description', page.description); set('twitter:image', card.url);
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.append(link); }
   link.href = SITE_URL + page.path;

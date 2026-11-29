@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           pawconnect_onboarding_version: '1',
           legal_declaration: signupLegalDeclaration(role),
           full_name: fullName,
-          phone,
+          ...(phone.trim() ? { phone: phone.trim() } : {}),
           role,
           professional_type: role === 'professional' ? professionalType : null,
           dog_name: role === 'owner' ? dogName?.trim() || '' : '',

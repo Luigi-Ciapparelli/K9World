@@ -1,5 +1,8 @@
 /* PortaleCinofilo Design System v2 */
 :root {
+  --pc-action-bg: #163d2a;
+  --pc-action-hover: #235b40;
+  --pc-action-ink: #ffffff;
   --pc-ink-950: #18211c;
   --pc-ink-800: #2d3731;
   --pc-muted-600: #5e6962;
@@ -26,6 +29,12 @@
   --pc-font-display: "Source Serif 4", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 }
 
+html.dark {
+  --pc-action-bg: #badeb7;
+  --pc-action-hover: #d0e8cf;
+  --pc-action-ink: #132619;
+}
+
 html { background: var(--pc-bone-50); color-scheme: light; }
 body {
   margin: 0;
@@ -48,8 +57,8 @@ body {
 }
 .pc-btn:hover { transform: translateY(-1px); }
 .pc-btn:active { transform: translateY(0); }
-.pc-btn-primary { background: var(--pc-forest-900); color: white; }
-.pc-btn-primary:hover { background: var(--pc-forest-700); }
+.pc-btn-primary { background: var(--pc-action-bg); color: var(--pc-action-ink); }
+.pc-btn-primary:hover { background: var(--pc-action-hover); }
 .pc-btn-secondary { background: transparent; border: 1px solid rgba(22,61,42,.28); color: var(--pc-forest-900); }
 .pc-btn-secondary:hover { background: var(--pc-forest-100); border-color: rgba(22,61,42,.44); }
 .pc-btn-inverse { background: var(--pc-paper); color: var(--pc-forest-900); }

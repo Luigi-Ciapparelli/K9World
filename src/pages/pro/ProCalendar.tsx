@@ -1,3 +1,4 @@
+import { ActionConfirmation } from '../../components/ActionConfirmation';
 import '../../studio-tools.css';
 import { useStudioAgenda } from '../../components/StudioAgendaContext';
 import { RouteLink } from '../../components/RouteLink';
@@ -57,6 +58,7 @@ function CalendarContent() {
   const [loadError, setLoadError] = useState(false);
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [confirmPause, setConfirmPause] = useState(false);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [service, setService] = useState('all');
   const [team, setTeam] = useState<CentreTeam | null>(null);
@@ -194,8 +196,7 @@ function CalendarContent() {
     if (result.error) throw result.error;
     return status === 'accepted' ? 'Richiesta accettata.' : status === 'declined' ? 'Richiesta rifiutata.' : 'Appuntamento completato.';
   });
-  const togglePause = () => void perform(async () => {
-    const paused = !schedule?.paused;
+  const setPaused = (paused: boolean) => perform(async () => {
     const result = await supabase.rpc('set_my_booking_pause', { p_paused: paused });
     if (result.error) throw result.error;
     return paused ? 'Nuove richieste sospese. Gli appuntamenti già presenti restano nel calendario.' : 'Ricezione delle nuove richieste riattivata.';
@@ -251,6 +252,9 @@ function CalendarContent() {
   };
 
   return <div className="pg-agenda-page mx-auto max-w-7xl space-y-5 px-4 py-6 text-stone-900 sm:px-6">
+    {confirmPause && <ActionConfirmation title="Sospendere le nuove richieste?"
+      description="I clienti potranno vedere il tuo profilo. Le nuove richieste si fermeranno finché le riattivi. Gli appuntamenti già presi restano in calendario."
+      action="Conferma sospensione" onConfirm={() => setPaused(true)} onClose={() => setConfirmPause(false)} />}
     {(creating || editing) && <ManualAppointmentDialog key={editing?.id || 'new'} initial={editing} initialDay={selected} team={team} teamError={teamError} onClose={closeDialog}
       onSaved={(date, removed) => { closeDialog(); setSelected(date); setMonth(date.slice(0,7)); setService('all'); setInstructor('all'); setNotice({error:false,text:removed?'Appuntamento rimosso.':'Appuntamento salvato in agenda.'}); refresh(); }} />}
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -354,7 +358,7 @@ function CalendarContent() {
     <section id="pc-calendar-absence" tabIndex={-1} aria-label="Ricezione delle richieste" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5">
       <div><h2 className="font-bold">{loading ? 'Caricamento disponibilità…' : schedule ? schedule.paused ? 'Nuove richieste sospese' : 'Ricezione richieste attiva' : 'Disponibilità non caricata'}</h2>
         <p className="mt-1 max-w-2xl text-sm text-stone-600">La sospensione dura fino alla riattivazione. Per un’assenza con termine automatico, aggiungi un periodo di indisponibilità. Gli appuntamenti accettati restano confermati.</p></div>
-      <button type="button" disabled={busy || loading || !schedule} onClick={togglePause} className={primary}>{schedule?.paused ? 'Riattiva nuove richieste' : 'Sospendi nuove richieste'}</button>
+      <button type="button" disabled={busy || loading || !schedule} onClick={() => schedule?.paused ? void setPaused(false) : setConfirmPause(true)} className={button}>{schedule?.paused ? 'Riattiva nuove richieste' : 'Sospendi nuove richieste'}</button>
     </section>
     <section className="rounded-2xl border border-stone-200 bg-white p-5">
       <h2 className="text-xl font-bold"><CalendarDays className="mr-2 inline h-5 w-5" />Periodi di indisponibilità</h2>

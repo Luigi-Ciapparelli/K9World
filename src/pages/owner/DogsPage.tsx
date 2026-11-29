@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/AuthContext';
 import type { Dog } from '../../lib/types';
-import { loadFciBreeds, normalizeBreedSearch, type FciBreed } from '../../lib/fciBreeds';
+import { loadFciBreeds, normalizeBreedSearch, mixedBreedName } from '../../lib/fciBreeds';
+import { ActionConfirmation } from '../../components/ActionConfirmation';
+import { BreedField } from '../../components/BreedField';
 import { dogAgeLabel, dogWeightLabel } from '../../lib/ownerDogFacts';
 import { RouteLink } from '../../components/RouteLink';
 import '../../owner-workspace.css';
@@ -15,40 +17,50 @@ export function DogsPage() {
   const [dogs, setDogs] = useState<Dog[]>([]);
   const [editing, setEditing] = useState<Partial<Dog> | null>(null);
 
+  const [deleting, setDeleting] = useState<Dog | null>(null);
+  const [notice, setNotice] = useState('');
+  const add = useRef<HTMLButtonElement>(null);
+  const draftId = useRef<string>('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const read = useRef(0);
-  const load = async () => {
+  const ownerId = user?.id;
+  const load = useCallback(async (refresh = false) => {
     const id=++read.current;
-    setLoadError(false); setLoading(true);
-    if (!user) return;
-    const { data, error } = await supabase.from('dogs').select('*').eq('owner_id', user.id).order('created_at', { ascending: false });
+    setLoadError(false); if (!refresh) setLoading(true);
+    if (!ownerId) return;
+    const { data, error } = await supabase.from('dogs').select('*').eq('owner_id', ownerId).order('created_at', { ascending: false });
 
     if (id !== read.current) return;
     setLoading(false);
     if (error) { setLoadError(true); setDogs([]); return; }
 
     setDogs((data as Dog[]) || []);
-  };
+  }, [ownerId]);
 
-  useEffect(() => { setDogs([]); void load(); return () => { read.current++; }; }, [user?.id]);
+  useEffect(() => {
+    const generation = read;
+    setDogs([]); void load();
+    return () => { generation.current++; };
+  }, [load]);
 
   const save = async (photoFile: File | null, removePhoto: boolean) => {
-    if (!editing || !user) return;
+    if (!editing || !user) return 'Accedi di nuovo per salvare la scheda.';
+    if (!editing.name?.trim()) return 'Scrivi il nome del cane.';
+    if (editing.weight != null && (!Number.isFinite(editing.weight) || editing.weight < 0)) return 'Inserisci un peso positivo o lascia vuoto il campo.';
 
     const typedBreedName = (editing.breed || '').trim();
 
     if (!typedBreedName) {
-      alert('Inserisci la razza del cane');
-      return;
+      return 'Inserisci la razza del cane';
     }
 
     const normalizedTypedBreed = normalizeBreedSearch(typedBreedName);
     const isMixedBreed =
-      normalizedTypedBreed === normalizeBreedSearch('Meticcio / altra razza') ||
+      normalizedTypedBreed === normalizeBreedSearch(mixedBreedName) ||
       normalizedTypedBreed === 'meticcio';
 
-    let breedName = isMixedBreed ? 'Meticcio / altra razza' : typedBreedName;
+    let breedName = isMixedBreed ? mixedBreedName : typedBreedName;
     let breedSlug = isMixedBreed ? null : editing.breed_slug || null;
     let fciGroup = isMixedBreed ? null : editing.fci_group || null;
 
@@ -60,8 +72,7 @@ export function DogsPage() {
         );
 
         if (!exactBreed) {
-          alert('Seleziona la razza dai suggerimenti oppure scegli Meticcio / altra razza');
-          return;
+          return 'Seleziona la razza dai suggerimenti oppure scegli Meticcio / altra razza';
         }
 
         breedName = exactBreed.name;
@@ -69,20 +80,19 @@ export function DogsPage() {
         fciGroup = exactBreed.fciGroup;
       } catch (error) {
         console.error('FCI breeds load error:', error);
-        alert('Impossibile verificare la razza in questo momento. Riprova.');
-        return;
+        return 'Impossibile verificare la razza in questo momento. Riprova.';
       }
     }
 
     const payload = {
       owner_id: user.id,
-      name: editing.name || '',
+      name: editing.name.trim(),
       breed: breedName,
       breed_slug: breedSlug,
       fci_group: fciGroup,
       age: Number(editing.age) || 0,
       birth_date: editing.birth_date || null,
-      weight: Number(editing.weight) || 0,
+      weight: editing.weight || null,
       vaccinated: editing.vaccinated || false,
       aggressive: editing.aggressive || false,
       medical_notes: editing.medical_notes || '',
@@ -99,28 +109,25 @@ export function DogsPage() {
 
       if (error) {
         console.error('Dog save error:', error);
-        alert('Operazione non riuscita. Riprova.');
-        return;
+        return 'Operazione non riuscita. Riprova.';
       }
     } else {
       const { data, error } = await supabase
         .from('dogs')
-        .insert(payload)
+        .upsert({ ...payload, id: draftId.current }, { onConflict: 'id' })
         .select('id')
         .single();
 
       if (error || !data) {
         console.error('Dog create error:', error);
-        alert('Impossibile creare il profilo del cane. Riprova.');
-        return;
+        return 'Impossibile creare il profilo del cane. Riprova.';
       }
 
       dogId = data.id;
     }
 
     if (!dogId) {
-      alert('Impossibile determinare il profilo del cane salvato');
-      return;
+      return 'Impossibile determinare il profilo del cane salvato';
     }
 
     let photoWarning = '';
@@ -178,16 +185,11 @@ export function DogsPage() {
     }
 
     setEditing(null);
-    await load();
-
-    if (photoWarning) {
-      alert(photoWarning);
-    }
+    setNotice(photoWarning || 'Scheda salvata.');
+    await load(true);
   };
 
   const remove = async (dog: Dog) => {
-    if (!confirm(`Eliminare la scheda di ${dog.name}? Questa azione non può essere annullata.`)) return;
-
     const { error } = await supabase
       .from('dogs')
       .delete()
@@ -196,8 +198,7 @@ export function DogsPage() {
 
     if (error) {
       console.error('Dog remove error:', error);
-      alert('Operazione non riuscita. Riprova.');
-      return;
+      throw error;
     }
 
     try {
@@ -206,7 +207,8 @@ export function DogsPage() {
       console.warn('Dog photo cleanup after delete failed:', cleanupError);
     }
 
-    load();
+    await load(true);
+    setNotice('Scheda eliminata.');
   };
 
   return <main className="pc-owner">
@@ -214,8 +216,11 @@ export function DogsPage() {
       <RouteLink className="pc-owner-back" to="/owner">Area cliente</RouteLink>
       <header className="pc-owner-heading">
         <div><h1>I miei cani</h1><p>Apri una scheda per vedere i dati e lo storico del tuo cane.</p></div>
-        <button type="button" className="pc-owner-primary" onClick={() => setEditing({})}><Plus size={18} aria-hidden="true"/> Aggiungi cane</button>
+        <button type="button" className="pc-owner-primary" ref={add} onClick={() => {
+          draftId.current = crypto.randomUUID(); setNotice(''); setEditing({});
+        }}><Plus size={18} aria-hidden="true"/> Aggiungi cane</button>
       </header>
+      {notice && <p role="status" className="pc-owner-notice">{notice}</p>}
       {loading ? <p role="status">Caricamento dei cani…</p> : loadError ? <p role="alert">Non siamo riusciti a caricare i tuoi cani. <button className="pc-owner-link" onClick={() => void load()}>Riprova</button></p>
         : !dogs.length ? <p className="pc-owner-surface">Non hai ancora aggiunto un cane. Puoi iniziare con il suo nome e la razza.</p>
         : <div className="pc-dogs-list">{dogs.map(d => <article className="pc-dog-card" key={d.id}>
@@ -225,9 +230,12 @@ export function DogsPage() {
             {d.fci_group && <RouteLink className="pc-owner-link" to={`/gruppi-fci/${d.fci_group}`}>Gruppo FCI {d.fci_group}</RouteLink>}
             {(d.vaccinated || d.aggressive) && <div className="pc-dog-flags">{d.vaccinated && <span>Vaccinato</span>}{d.aggressive && <span>Reattivo con altri cani</span>}</div>}
           </div>
-          <div className="pc-dog-actions"><button aria-label={`Modifica ${d.name}`} onClick={() => setEditing(d)}><Pencil size={17} aria-hidden="true"/>Modifica</button><button aria-label={`Elimina ${d.name}`} onClick={() => void remove(d)}><Trash2 size={17} aria-hidden="true"/>Elimina</button></div>
+          <div className="pc-dog-actions"><button aria-label={`Modifica ${d.name}`} onClick={() => { setNotice(''); setEditing(d); }}><Pencil size={17} aria-hidden="true"/>Modifica</button><button aria-label={`Elimina ${d.name}`} onClick={() => { setNotice(''); setDeleting(d); }}><Trash2 size={17} aria-hidden="true"/>Elimina</button></div>
         </article>)}</div>}
     </div>
+    {deleting && <ActionConfirmation title={'Eliminare la scheda di ' + deleting.name + '?'}
+      description="La scheda e la sua foto verranno rimosse. L’eliminazione è definitiva."
+      action="Elimina scheda" onConfirm={() => remove(deleting)} onClose={() => setDeleting(null)} fallbackFocus={add} />}
     {editing && <DogModal dog={editing} onChange={setEditing} onSave={save} onClose={() => setEditing(null)} />}
   </main>;
 }
@@ -240,49 +248,23 @@ function DogModal({
 }: {
   dog: Partial<Dog>;
   onChange: (d: Partial<Dog>) => void;
-  onSave: (photoFile: File | null, removePhoto: boolean) => Promise<void>;
+  onSave: (photoFile: File | null, removePhoto: boolean) => Promise<string | undefined>;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const element=dialog.current, previous=document.activeElement as HTMLElement | null;
     element?.showModal(); return () => { element?.close(); if (previous?.isConnected) previous.focus(); };
   }, []);
-  const [breeds, setBreeds] = useState<FciBreed[]>([]);
-  const [breedMenuOpen, setBreedMenuOpen] = useState(false);
-  const [breedsLoading, setBreedsLoading] = useState(true);
-  const [breedLoadError, setBreedLoadError] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoPreparing, setPhotoPreparing] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const savingLock = useRef(false);
   const [photoError, setPhotoError] = useState('');
   const photoTask = useRef<AbortController | null>(null);
   useEffect(() => () => photoTask.current?.abort(), []);
-
-  useEffect(() => {
-    let active = true;
-
-    setBreedsLoading(true);
-    setBreedLoadError('');
-
-    loadFciBreeds()
-      .then((items) => {
-        if (active) setBreeds(items);
-      })
-      .catch((error) => {
-        console.error('FCI breeds load error:', error);
-        if (active) setBreedLoadError('Impossibile caricare l’elenco FCI');
-      })
-      .finally(() => {
-        if (active) setBreedsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
 
   useEffect(() => {
     if (!photoFile) {
@@ -318,190 +300,36 @@ function DogModal({
   };
 
   const handleSave = async () => {
-    if (saving || photoPreparing) return;
-
-    setSaving(true);
-    try {
-      await onSave(photoFile, removePhoto);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const normalizedBreed = normalizeBreedSearch(dog.breed || '');
-
-  const breedSuggestions =
-    normalizedBreed.length >= 2
-      ? breeds
-          .filter((breed) =>
-            normalizeBreedSearch(breed.name).includes(normalizedBreed)
-          )
-          .sort((a, b) => {
-            const aStarts = normalizeBreedSearch(a.name).startsWith(normalizedBreed);
-            const bStarts = normalizeBreedSearch(b.name).startsWith(normalizedBreed);
-            if (aStarts !== bStarts) return aStarts ? -1 : 1;
-            return a.name.localeCompare(b.name);
-          })
-          .slice(0, 12)
-      : [];
-
-  const selectedBreed =
-    dog.breed_slug
-      ? breeds.find((breed) => breed.slug === dog.breed_slug) || null
-      : null;
-
-  const commitExactBreed = () => {
-    if (dog.breed_slug) return;
-
-    const normalized = normalizeBreedSearch(dog.breed || '');
-
-    if (normalized === 'meticcio') {
-      onChange({
-        ...dog,
-        breed: 'Meticcio / altra razza',
-        breed_slug: null,
-        fci_group: null,
-      });
+    if (savingLock.current || photoPreparing) return;
+    if (!dog.name?.trim() || !dog.breed?.trim()) {
+      const missing = !dog.name?.trim() ? 'name' : 'breed';
+      setSaveError(missing === 'name' ? 'Scrivi il nome del cane.' : 'Scegli la razza del cane.');
+      dialog.current?.querySelector<HTMLInputElement>(missing === 'name' ? 'input[name="dog-name"]' : '#dog-breed')?.focus();
       return;
     }
-
-    const exactBreed = breeds.find(
-      (breed) => normalizeBreedSearch(breed.name) === normalized
-    );
-
-    if (exactBreed) {
-      onChange({
-        ...dog,
-        breed: exactBreed.name,
-        breed_slug: exactBreed.slug,
-        fci_group: exactBreed.fciGroup,
-      });
+    savingLock.current = true; setSaving(true); setSaveError('');
+    try {
+      const message = await onSave(photoFile, removePhoto);
+      if (message) setSaveError(message);
+    } catch {
+      setSaveError('Salvataggio non confermato. I dati sono ancora qui, puoi riprovare.');
+    } finally {
+      savingLock.current = false;
+      setSaving(false);
     }
   };
 
   return (
     <dialog ref={dialog} aria-labelledby="dog-editor-title" className="pc-dog-dialog" onCancel={e => { e.preventDefault(); if (!saving) onClose(); }}>
-      <form onSubmit={e => { e.preventDefault(); void handleSave(); }} className="p-4 sm:p-6">
+      <form noValidate onSubmit={e => { e.preventDefault(); void handleSave(); }} className="p-4 sm:p-6">
         <div className="flex justify-between items-center mb-5">
           <h2 id="dog-editor-title" className="text-xl font-bold text-stone-900">{dog.id ? 'Modifica cane' : 'Aggiungi cane'}</h2>
-          <button type="button" aria-label="Chiudi modifica cane" disabled={saving} onClick={onClose} className="text-stone-500 hover:text-stone-900"><X className="w-5 h-5" /></button>
+          <button type="button" aria-label="Chiudi modifica cane" disabled={saving} onClick={onClose} className="pc-dog-dialog-close"><X className="w-5 h-5" /></button>
         </div>
-        <div className="space-y-3">
-          <Input label="Nome del cane" required value={dog.name || ''} onChange={(v) => onChange({ ...dog, name: v })} />
-          <div className="relative">
-            <label htmlFor="dog-breed" className="text-sm font-semibold text-stone-700">Razza</label>
-            <input
-              id="dog-breed" required type="text"
-              value={dog.breed || ''}
-              onFocus={() => setBreedMenuOpen(true)}
-              onBlur={() => {
-                commitExactBreed();
-                window.setTimeout(() => setBreedMenuOpen(false), 150);
-              }}
-              onChange={(e) => {
-                onChange({
-                  ...dog,
-                  breed: e.target.value,
-                  breed_slug: null,
-                  fci_group: null,
-                });
-                setBreedMenuOpen(true);
-              }}
-              placeholder="Razza, es. Rottweiler"
-              autoComplete="off"
-              className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-lg text-sm focus:border-emerald-500 focus:outline-none"
-            />
-
-            {breedMenuOpen && (
-              <div className="absolute z-[80] left-0 right-0 mt-2 bg-white border border-stone-200 rounded-xl shadow-xl overflow-hidden max-h-72 overflow-y-auto">
-                {breedsLoading && (
-                  <div className="px-4 py-3 text-sm text-stone-500">
-                    Caricamento razze FCI...
-                  </div>
-                )}
-
-                {!breedsLoading && breedLoadError && (
-                  <div className="px-4 py-3 text-sm text-rose-600">
-                    {breedLoadError}
-                  </div>
-                )}
-
-                {!breedsLoading && !breedLoadError && normalizedBreed.length < 2 && (
-                  <div className="px-4 py-3 text-sm text-stone-500">
-                    Scrivi almeno 2 lettere per cercare una razza.
-                  </div>
-                )}
-
-                {!breedsLoading &&
-                  !breedLoadError &&
-                  normalizedBreed.length >= 2 &&
-                  breedSuggestions.length === 0 && (
-                    <div className="px-4 py-3 text-sm text-stone-500">
-                      Nessuna razza FCI trovata.
-                    </div>
-                  )}
-
-                {!breedsLoading && !breedLoadError && normalizedBreed.length >= 2 &&
-                  breedSuggestions.map((breed) => (
-                  <button
-                    key={breed.slug}
-                    type="button"
-                    onClick={() => {
-                      onChange({
-                        ...dog,
-                        breed: breed.name,
-                        breed_slug: breed.slug,
-                        fci_group: breed.fciGroup,
-                      });
-                      setBreedMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-3 hover:bg-emerald-50 border-b border-stone-100 last:border-0"
-                  >
-                    <span className="block font-semibold text-stone-900">
-                      {breed.name}
-                    </span>
-                    <span className="block text-xs text-stone-500 mt-0.5">
-                      Gruppo FCI {breed.fciGroup} · {breed.fciGroupName}
-                    </span>
-                  </button>
-                ))}
-
-                <div className="border-t border-stone-100" />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange({
-                      ...dog,
-                      breed: 'Meticcio / altra razza',
-                      breed_slug: null,
-                      fci_group: null,
-                    });
-                    setBreedMenuOpen(false);
-                  }}
-                  className="w-full text-left px-4 py-3 hover:bg-stone-50"
-                >
-                  <span className="block font-semibold text-stone-800">
-                    Meticcio / altra razza
-                  </span>
-                  <span className="block text-xs text-stone-500">
-                    Nessun gruppo FCI
-                  </span>
-                </button>
-              </div>
-            )}
-
-            {selectedBreed && (
-              <div className="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3">
-                <p className="text-sm font-semibold text-emerald-800">
-                  Gruppo FCI {selectedBreed.fciGroup}
-                </p>
-                <p className="text-xs text-stone-600 mt-0.5">
-                  {selectedBreed.fciGroupName}
-                </p>
-              </div>
-            )}
-          </div>
+        <fieldset disabled={saving} className="space-y-3">
+          <Input label="Nome del cane" name="dog-name" required value={dog.name || ''} onChange={(v) => onChange({ ...dog, name: v })} />
+          <BreedField id="dog-breed" label="Razza" value={dog.breed || ''} selectedSlug={dog.breed_slug}
+            onChange={(breed, match) => onChange({ ...dog, breed, breed_slug: match?.slug ?? null, fci_group: match?.fciGroup ?? null })} />
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Data di nascita"
@@ -594,13 +422,14 @@ function DogModal({
               className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-lg text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
-        </div>
+        </fieldset>
+        {saveError && <p role="alert" className="pc-owner-form-error">{saveError}</p>}
         <div className="flex gap-3 mt-6">
-          <button type="button" disabled={saving} onClick={onClose} className="flex-1 py-2.5 border border-stone-300 rounded-lg font-semibold">Annulla</button>
+          <button type="button" disabled={saving} onClick={onClose} className="pc-owner-secondary flex-1">Annulla</button>
           <button
             type="submit"
             disabled={saving || photoPreparing}
-            className="flex-1 py-2.5 bg-emerald-800 text-white rounded-lg font-semibold hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="pc-owner-primary flex-1 disabled:opacity-60"
           >
             {saving ? 'Salvataggio…' : 'Salva'}
           </button>
@@ -610,13 +439,13 @@ function DogModal({
   );
 }
 
-function Input({ label, value, onChange, type = 'text', required = false }: { required?: boolean; label: string; value: string; onChange: (v: string) => void; type?: string }) {
+function Input({ label, name, value, onChange, type = 'text', required = false }: { required?: boolean; label: string; name?: string; value: string; onChange: (v: string) => void; type?: string }) {
   const id=useId();
   return (
     <div>
       <label htmlFor={id} className="text-sm font-semibold text-stone-700">{label}</label>
       <input
-        id={id} type={type} required={required} min={type === 'number' ? 0 : undefined} step={type === 'number' ? 'any' : undefined}
+        id={id} name={name} type={type} required={required} min={type === 'number' ? 0 : undefined} step={type === 'number' ? 'any' : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-lg text-sm focus:border-emerald-500 focus:outline-none"

@@ -24,7 +24,7 @@ export interface Dog {
   fci_group: number | null;
   birth_date: string | null;
   age: number;
-  weight: number;
+  weight: number | null;
   photo_url: string;
   vaccinated: boolean;
   aggressive: boolean;

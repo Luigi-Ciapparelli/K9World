@@ -13,7 +13,7 @@ function Team(){
  const {navigate}=useRouter();const [team,setTeam]=useState<CentreTeam|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
  const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);const [editor,setEditor]=useState<CentreInstructor|null>(null);const [name,setName]=useState('');
  const alive=useRef(true),lock=useRef(false);const request=useRef(0);
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;request.current++;};},[]);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const load=useCallback(async()=>{const generation=++request.current;setLoading(true);setError('');
   try{const {data,error}=await supabase.rpc('get_my_centre_team');if(error)throw error;
    if(alive.current&&generation===request.current)setTeam(data as CentreTeam);
@@ -30,7 +30,7 @@ function Team(){
  }
  function submit(event:FormEvent){event.preventDefault();if(editor)void write(editor,name,editor.active);}
  return <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 text-[var(--pc-ink-950)]">
-  <header className="flex flex-wrap justify-between gap-4"><div><p className="pc-kicker">Organizza il centro</p><h1 className="pc-display mt-2 text-3xl font-semibold">Gli istruttori del centro</h1><p className="mt-3 max-w-2xl text-[var(--pc-muted-600)]">Indica chi segue ciascuna lezione. Il cliente ritroverà il nome nella prenotazione e nello storico del cane.</p></div><Users className="h-9 w-9 text-[var(--pc-forest-700)]" aria-hidden="true"/></header>
+  <header className="flex flex-wrap justify-between gap-4"><div><p className="pc-kicker">Organizza il centro</p><h1 className="pc-display mt-2 text-3xl font-semibold">Istruttori del centro</h1><p className="mt-3 max-w-2xl text-[var(--pc-muted-600)]">Indica chi segue ciascuna lezione. Il cliente ritroverà il nome nella prenotazione e nello storico del cane.</p></div><Users className="h-9 w-9 text-[var(--pc-forest-700)]" aria-hidden="true"/></header>
   {notice&&<p role="status" className="pc-card mt-5 p-4">{notice}</p>}
   {loading?<p role="status" className="mt-6">Caricamento…</p>:error?<div role="alert" className="pc-card mt-6 p-5">{error}<button onClick={()=>void load()} className="ml-3 underline">Riprova</button></div>:!team?.enabled?<div className="pc-card mt-6 p-6"><p>Questa area è dedicata alle attività registrate come centro cinofilo.</p><button className="pc-btn pc-btn-secondary mt-4" onClick={()=>navigate('/pro/settings?step=identity')}>Vai al profilo dell’attività</button></div>:<>
    <div className="mt-6 grid gap-3 sm:grid-cols-3">{[['1','Aggiungi i nomi','Un elenco semplice, senza creare nuovi account.'],['2','Assegna alla lezione','Nelle richieste accettate o nel calendario.'],['3','Conserva il percorso','Il nome resta legato alla prestazione svolta.']].map(([n,title,text])=><div key={n} className="rounded-2xl bg-[var(--pc-bone-50)] p-5"><span className="text-sm font-bold text-[var(--pc-forest-700)]">{n}</span><h2 className="mt-2 font-semibold">{title}</h2><p className="mt-1 text-sm">{text}</p></div>)}</div>

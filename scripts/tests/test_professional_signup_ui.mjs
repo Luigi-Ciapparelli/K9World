@@ -28,10 +28,12 @@ async function setup(width = 1440) {
   page.on('dialog', dialog => { errors.push('La registrazione non deve aprire un alert: '+dialog.type()); return dialog.dismiss(); });
   return { page, context, writes, fail: () => { fail = true; } };
 }
-async function details(page, professional = true) {
+async function details(page, professional = true, withPhone = true) {
   await page.getByLabel(professional ? 'Nome e cognome del referente' : 'Nome e cognome', { exact: true }).fill('Referente di prova');
   await page.getByLabel('Email', { exact: true }).fill('pilot@example.invalid');
-  await page.getByLabel('Telefono', { exact: true }).fill('+390000000000');
+  const phone = page.getByLabel('Telefono', { exact: true });
+  assert.equal(await phone.evaluate(el => el.required), false);
+  if (withPhone) await phone.fill('+390000000000');
   await page.getByLabel('Password', { exact: true }).fill('Synthetic-only-123');
 }
 try {
@@ -39,7 +41,7 @@ try {
     const t = await setup(width);
     // Same entry link used by invitations, not the generic role selection.
     await t.page.goto(base + '/become-pro');
-    await t.page.getByRole('button', { name: 'Crea il tuo profilo', exact: true }).first().waitFor();
+    await t.page.getByRole('link', { name: 'Crea il tuo profilo', exact: true }).first().waitFor();
     assert.doesNotMatch(await t.page.locator('body').innerText(), /\b(beta|mvp)\b/i);
     await t.page.getByText('Iscrizione gratuita · nessuna carta', { exact: false }).waitFor();
     const listino=t.page.getByRole('region',{name:'90 giorni per provarlo sul campo'});
@@ -54,9 +56,9 @@ try {
       await fs.mkdir(process.env.PC_SCREENSHOTS, { recursive: true });
       await t.page.screenshot({ path: `${process.env.PC_SCREENSHOTS}/professionisti-${width}.png`, fullPage: true });
     }
-    await t.page.getByRole('button', { name: 'Crea il tuo profilo', exact: true }).first().click();
+    await t.page.getByRole('link', { name: 'Crea il tuo profilo', exact: true }).first().click();
     await t.page.getByRole('heading', { name: 'Inizia il tuo profilo professionale' }).waitFor();
-    await details(t.page);
+    await details(t.page, true, activity !== 'boarding');
     const select = t.page.getByLabel('Attività principale', { exact: true });
     assert.equal(await select.inputValue(), '');
     await t.page.getByRole('button', { name: 'Crea account', exact: true }).click();
@@ -90,6 +92,8 @@ try {
     for (const request of t.writes) {
       assert.equal(request.data.role, 'professional');
       assert.equal(request.data.professional_type, activity);
+      if (activity === 'boarding') assert.equal(Object.hasOwn(request.data,'phone'), false);
+      else assert.equal(request.data.phone,'+390000000000');
       assert.equal(request.data.full_name, 'Referente di prova');
       assert.equal(request.data.dog_name, '');
       assert.deepEqual(request.data.legal_declaration, {
@@ -106,16 +110,16 @@ try {
   await t.page.getByRole('checkbox').check();
   await t.page.getByRole('button', { name: 'Proprietario', exact:true }).click();
   assert.equal(await t.page.getByLabel('Attività principale', { exact: true }).count(), 0);
-  await details(t.page, false);
+  await details(t.page, false, false);
   await t.page.getByRole('button', { name: 'Continua: il tuo cane', exact: true }).click();
   await t.page.getByRole('heading', { name: 'Presentaci il tuo cane' }).waitFor();
   assert.equal(t.writes.length, 0, 'Owner must complete dog onboarding before account creation');
   assert.equal(await t.page.getByRole('link', { name: 'Termini per i professionisti (nuova scheda)', exact: true }).count(), 0);
   const ownerTerms = t.page.getByRole('checkbox', { name: 'Accetto i Termini di utilizzo.', exact: true });
   assert.equal(await ownerTerms.isChecked(), false, 'Changing role resets acceptance');
-  await t.page.getByPlaceholder('Nome del cane', { exact: true }).fill('Cane di prova');
+  await t.page.getByLabel('Nome del cane', { exact: true }).fill('Cane di prova');
   await t.page.getByPlaceholder('Razza, es. Rottweiler').fill('Meticcio');
-  await t.page.getByRole('button', { name: /Meticcio \/ altra razza/ }).click();
+  await t.page.getByRole('option', { name: /Meticcio \/ altra razza/ }).click();
   await t.page.getByRole('button', { name: 'Crea account', exact: true }).click();
   assert.equal(t.writes.length, 0, 'Owner acceptance is required too');
   await ownerTerms.check();
@@ -123,6 +127,7 @@ try {
   await t.page.getByRole('heading', { name: 'Controlla la tua email' }).waitFor();
   assert.equal(t.writes.length, 1);
   assert.equal(t.writes[0].data.role, 'owner');
+  assert.equal(Object.hasOwn(t.writes[0].data,'phone'), false);
   assert.equal(t.writes[0].data.legal_declaration.professional_terms_version, null);
   assert.equal(t.writes[0].data.legal_declaration.terms_accepted, true);
   await t.context.close();

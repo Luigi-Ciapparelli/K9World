@@ -1,0 +1,9 @@
+.pc-action-confirmation {margin:auto;width:min(27rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid #a9b8ab;border-radius:1rem;padding:1.35rem;color:#1e3426;background:#fffefa}
+.pc-action-confirmation::backdrop {background:#102017a8}
+.pc-action-confirmation h2 {font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}
+.pc-action-confirmation p {margin-top:.65rem}
+.pc-action-confirmation > div {display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
+.pc-action-confirmation button {min-height:44px;padding:.55rem .95rem;border:1px solid currentColor;border-radius:.65rem;font-weight:650}
+.pc-action-confirmation button:last-child {background:var(--pc-action-bg);color:var(--pc-action-ink)}
+.pc-action-confirmation :focus-visible {outline:3px solid #b17e2c;outline-offset:3px}
+.dark .pc-action-confirmation {background:#203027;color:#f4f4ec;border-color:#62786a}

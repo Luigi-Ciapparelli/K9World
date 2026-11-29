@@ -39,7 +39,7 @@ try {
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('link',{name:'Gestionale per professionisti e centri',exact:true}).click();await page.waitForURL(base+'/become-pro');
   await go();await page.getByRole('button',{name:'Apri menu'}).click();await page.getByRole('navigation',{name:'Navigazione principale'}).getByRole('link',{name:'Sport cinofili'}).click();await page.waitForURL(base+'/sport');
-  await go();await page.getByRole('button',{name:'Cerca un addestratore'}).click();await page.waitForURL(base+'/search?type=trainer');
+  await go();await page.getByRole('button',{name:'Cerca un addestratore'}).click();await page.waitForURL(base+'/search?type=trainer&cerca=1');
   async function waitSearch(){return page.waitForResponse(r=> r.url().includes('/rpc/search_public_professionals'));}
   await go();const input=page.getByLabel('Il tuo comune',{exact:false});await input.fill('Milano');
   await page.waitForFunction(()=>document.querySelectorAll('#home-comuni option').length>0);
@@ -70,12 +70,15 @@ try {
     await staticPage.goto(base);await staticPage.getByLabel('Il tuo comune').fill('Rimini');await staticPage.getByRole('button',{name:label}).click();
     const target=new URL(staticPage.url());assert.equal(target.pathname,'/search');assert.equal(target.searchParams.get('type'),service);assert.equal(target.searchParams.get('address'),'Rimini');
   }await off.close();
-  // A signed-in visitor still lands in their role's dashboard. A missing profile offers recovery, not an endless spinner.
+  // Public home remains accessible; the area link leads to the correct role or recovery.
   for(const role of ['owner','professional','admin','missing']){
     const account=await browser.newContext({serviceWorkers:'block'}),uid='d0000000-0000-0000-0000-000000000029';
     await account.addInitScript(id=>{localStorage.setItem('sb-pc-home-test-auth-token',JSON.stringify({access_token:'synthetic-session',refresh_token:'synthetic-refresh',token_type:'bearer',expires_at:Date.now()/1000+3600,user:{id,email:'demo@example.invalid',aud:'authenticated',role:'authenticated'}}));},uid);
     await account.route('**/*.supabase.co/**',r=>{const u=new URL(r.request().url());assert.equal(u.hostname,'pc-home-test.supabase.co');const n=u.pathname.split('/').at(-1);return r.fulfill({json:n==='profiles'?(role==='missing'?null:{id:uid,role,full_name:'Persona demo',email_verified:true}):n==='user'?{id:uid,role:'authenticated'}:[]});});
-    const p=await account.newPage();await p.goto(base);if(role==='missing')await p.getByRole('button',{name:'Riprova caricamento'}).waitFor();else await p.waitForURL(base+'/#/'+(role==='professional'?'pro':role));await account.close();
+    const p=await account.newPage();await p.goto(base);await p.getByRole('heading',{level:1}).waitFor();
+    const dest=role==='professional'?'pro':role==='admin'?'admin':'owner';
+    const entry=p.locator('header a[href="/#/'+dest+'"]:visible').first();await entry.waitFor();await entry.click();
+    if(role==='missing')await p.getByRole('button',{name:'Riprova caricamento'}).waitFor();else await p.waitForURL(base+'/#/'+dest);await account.close();
   }
   console.log('OK home: sette schermi, ricerca con/senza comune, pensione in zona, servizio e tastiera, aperture dirette, tema scuro, senza JS, accesso dei tre ruoli e recupero profilo.');
 }finally{await browser?.close();await new Promise(r=>server.httpServer.close(r));}

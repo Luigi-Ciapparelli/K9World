@@ -1,0 +1,5 @@
+// The application filenames are hashed per Vercel deployment. build_seo emits stable
+// entry points in that same deployment; the server function needs no compiled files.
+export function profileShell() {
+ return '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profilo | PortaleCinofilo</title><meta name="description" content=""><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:title" content=""><meta property="og:description" content=""><meta name="twitter:title" content=""><meta name="twitter:description" content=""><meta property="og:image" content="https://www.portalecinofilo.com/media/share/professionisti.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/brand/app-192.png"><link rel="stylesheet" href="/profile-entry.css"><script type="module" src="/profile-entry.js"></script></head><body><div id="root"><main><p>Caricamento del profilo professionista…</p></main></div></body></html>';
+}

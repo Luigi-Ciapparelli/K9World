@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [prima, dopo, test_discovery_orientation_ui, test_account_visual_journey, test_studio_tools_visual]
+        suite: [prima, dopo, test_discovery_orientation_ui, test_account_visual_journey, test_studio_tools_visual, test_studio_service_editor]
     env:
       VITE_SUPABASE_URL: 'https://pc-home-test.supabase.co'
       VITE_SUPABASE_ANON_KEY: 'synthetic-test-public-key'

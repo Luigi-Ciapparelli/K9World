@@ -10,6 +10,7 @@ const host='https://pc-home-test.supabase.co', files=new Map(), errors=[], write
 let avatar='',cover='',failCover=false;
 const dogId='e9100000-0000-0000-0000-000000000200';
 const dog={id:dogId,owner_id:ownerId,name:'Rex di prova',breed:'Meticcio / altra razza',breed_slug:null,fci_group:null,age:2,weight:20,photo_url:`${ownerId}/${dogId}/profile`};
+const newDogs = new Map(), dogCreateAttempts = [];
 const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jM1sAAAAASUVORK5CYII=','base64');
 async function context(role,width) {
  const ctx=await browser.newContext({viewport:{width,height:950},serviceWorkers:'block'});
@@ -49,7 +50,16 @@ async function context(role,width) {
   const publicPro={...pro,display_name:'Centro di prova',avatar_url:avatar,rating:0,review_count:0,entity_kind:'individual',matching_services:[{id:'s',name:'Lezione',service_type:'trainer',price:25}]};
   if(name==='dogs') {
    if(method==='PATCH'){Object.assign(dog,req.postDataJSON());return ok([dog]);}
-   return ok([dog]);
+   if(method==='POST'){
+    const draft=req.postDataJSON();
+    assert.equal(draft.owner_id,ownerId);
+    assert.equal(url.searchParams.get('on_conflict'),'id');
+    assert.ok(req.headers().prefer.includes('resolution=merge-duplicates'));
+    dogCreateAttempts.push(draft.id);newDogs.set(draft.id,draft);
+    if(dogCreateAttempts.length===1)return route.fulfill({status:409,json:{message:'Conferma simulata non ricevuta'}});
+    return ok({id:draft.id});
+   }
+   return ok([dog,...newDogs.values()]);
   }
   if(name==='user')return ok({id:uid,email:profile.email,role:'authenticated'});
   if(name==='profiles') {
@@ -69,7 +79,7 @@ async function context(role,width) {
   if(name==='search_public_professionals'||name==='search_sport_professionals'||name==='search_exhibition_professionals')return ok([publicPro]);
   if(name==='get_public_professional_services')return ok([{id:'s',name:'Lezione',service_type:'trainer',price:25,duration_minutes:60,duration_kind:'hourly'}]);
   if(name==='get_professional_bookings')return ok([{id:bid,client_name:'Cliente di prova',status:'pending',start_at:new Date(Date.now()+86400000).toISOString(),price:25,notes:'Nota visibile',request_priority:0}],{'content-range':'0-0/1'});
-  if(name==='get_professional_clients')return ok([{id:ownerId,full_name:'Cliente di prova',email:'test@example.invalid',dogs:[],tags:[]}]);
+  if(name==='get_professional_client_page')return ok({page:0,total:1,rows:[{id:ownerId,full_name:'Cliente di prova',email:'test@example.invalid',dogs:[],tags:[],booking_count:1,total_spend:25,missing_prices:0,last_visit:null,next_booking:null,phone:null}]});
   if(name==='get_my_service_reviews')return ok({items:[],count:0,pending_count:0});
   if(name==='booking_rules')return ok({min_lead_hours:4,cancellation_hours:24,min_duration_minutes:30,max_duration_minutes:480,buffer_minutes:15});
   if(name==='professional_external_identities')return ok(null);
@@ -163,6 +173,18 @@ try {
  await owner.page.getByRole('button',{name:'Salva',exact:true}).click();
  await owner.page.getByRole('button',{name:'Chiudi modifica cane',exact:true}).waitFor({state:'detached'});
  assert.equal(dog.photo_url,'');assert.equal([...files.keys()].filter(k=>k.startsWith('dog-photos/')).length,0);
+ await owner.page.getByRole('button',{name:'Aggiungi cane',exact:true}).click();
+ const editor=owner.page.getByRole('dialog',{name:'Aggiungi cane'});
+ await editor.getByLabel('Nome del cane').fill('Milo di prova');
+ const breed=editor.getByRole('combobox',{name:'Razza',exact:true});
+ await breed.fill('meticcio');await breed.press('ArrowDown');await breed.press('Enter');
+ await editor.getByRole('button',{name:'Salva',exact:true}).click();
+ await editor.getByRole('alert').filter({hasText:'Riprova'}).waitFor();
+ await editor.getByRole('button',{name:'Salva',exact:true}).click();
+ await editor.waitFor({state:'hidden'});
+ await owner.page.getByRole('button',{name:'Modifica Milo di prova'}).waitFor();
+ assert.equal(newDogs.size,1);assert.equal(dogCreateAttempts.length,2);
+ assert.equal(dogCreateAttempts[0],dogCreateAttempts[1]);assert.equal([...newDogs.values()][0].weight,null);
  await owner.page.goto(base+'/account/contacts');await personal.waitFor();
 
  assert.ok(await owner.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

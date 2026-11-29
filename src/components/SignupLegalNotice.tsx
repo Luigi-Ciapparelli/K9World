@@ -1,18 +1,12 @@
 import { LEGAL_NOTICE_VERSION, PRIVACY_CONTACT } from '../lib/legalNotices';
 
 export function SignupPrivacyNotice({ dog = false }: { dog?: boolean }) {
-  return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm leading-relaxed text-stone-700">
-      <p>{dog
-        ? 'I dati del cane servono a preparare le richieste e le relazioni con i professionisti. Nome e razza sono richiesti; le altre informazioni sono facoltative. Inserisci solo ciò che serve al servizio ed evita dati sanitari delle persone o informazioni private di terzi.'
-        : 'Luigi Ciapparelli usa nome, email, telefono e credenziali per creare e gestire il tuo account. I campi indicati sono richiesti in questa registrazione. L’email serve anche alla conferma e al recupero dell’accesso. La registrazione non ti iscrive a comunicazioni promozionali.'}</p>
-      <p className="mt-2">
-        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-4">Leggi l’informativa privacy (nuova scheda)</a>
-        {' '}per finalità, fornitori, conservazione e diritti. Puoi scrivere a{' '}
-        <a href={`mailto:${PRIVACY_CONTACT}`} className="break-all underline">{PRIVACY_CONTACT}</a>.
-      </p>
-    </div>
-  );
+  return <div className="pc-signup-notice">
+    <p>{dog ? 'Nome e razza servono per preparare le richieste. Le altre informazioni sul cane sono facoltative.' : 'PortaleCinofilo usa i tuoi dati per gestire l’account. L’iscrizione non attiva comunicazioni promozionali.'}
+      {' '}<a href="/privacy" target="_blank" rel="noopener noreferrer" className="pc-auth-link" aria-label="Leggi l’informativa privacy (nuova scheda)">Informativa privacy</a>.</p>
+    <details><summary>Dettagli e contatto privacy</summary><p>{dog ? 'Inserisci solo ciò che serve al servizio. Evita dati sanitari delle persone o informazioni private di terzi.' : 'Luigi Ciapparelli usa nome, email e credenziali per gestire l’account; il telefono è facoltativo. L’email serve anche alla conferma e al recupero. Nell’informativa trovi finalità, fornitori, conservazione e diritti.'}
+      {' '}<a href={`mailto:${PRIVACY_CONTACT}`} className="pc-auth-link pc-privacy-mail">{PRIVACY_CONTACT}</a></p></details>
+  </div>;
 }
 
 export function SignupTerms({ professional, checked, onChange }: { professional: boolean; checked: boolean; onChange: (checked: boolean) => void }) {
@@ -26,7 +20,7 @@ export function SignupTerms({ professional, checked, onChange }: { professional:
         <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-4">Termini di utilizzo (nuova scheda)</a>
         {professional && <> · <a href="/professional-terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-4">Termini per i professionisti (nuova scheda)</a></>}
       </p>
-      <p className="mt-2 text-xs text-stone-600">Versione {LEGAL_NOTICE_VERSION}. Questa scelta riguarda il contratto di utilizzo, non il consenso al marketing.</p>
+      <details className="mt-2"><summary>Versione dei termini</summary><p>Versione {LEGAL_NOTICE_VERSION}. L’accettazione riguarda il contratto di utilizzo e non autorizza il marketing.</p></details>
     </div>
   );
 }

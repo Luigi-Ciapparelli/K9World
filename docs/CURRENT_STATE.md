@@ -1,10 +1,13 @@
 # PortaleCinofilo — stato corrente
 
-Aggiornato il **21 ottobre 2026**. Base verificata con fetch di `origin/main`:
-`41273c1` (privacy browser su main, oltre ad ammissione e direttiva futura Pluto).
+Aggiornato il **29 novembre 2026**. Il confronto grafico parte da `origin/main` al commit `1cce3b2`.
 Questo registro è mantenuto manualmente; il generatore scrive in
 [TECHNICAL_SNAPSHOT](TECHNICAL_SNAPSHOT.md). I checkpoint precedenti sono nello
 [storico](PROJECT_HISTORY.md), non sono ulteriori istruzioni da eseguire.
+
+## 29 novembre 2026 · Sito pubblico, area cliente e Studio
+
+La [verifica grafica](FINITURA_VISIVA_2026_11_29.md) collega le 17 priorità dell’analisi del 27 novembre alle pagine e alle prove. La ricerca distingue il primo ingresso da una ricerca conclusa. Le due schede razza si usano da tastiera e lo Studio distingue la prova dell’agenda, l’anteprima privata e il lavoro di un professionista approvato. Il confronto usa account dimostrativi a 375 e 1440 px. La pubblicazione si verifica separatamente sulla revisione distribuita.
 
 ## 25 novembre 2026 · Da provare a casa
 

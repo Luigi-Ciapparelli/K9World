@@ -63,7 +63,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/american-water-spaniel"
   },
   {
-    "name": "Anglo Francais De Petite Venerie",
+    "name": "Anglo Francais de Petite Venerie",
     "slug": "anglo-francais-de-petite-venerie",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -84,7 +84,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/ariegeois"
   },
   {
-    "name": "Australian Cattledog",
+    "name": "Australian Cattle Dog",
     "slug": "australian-cattledog",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -161,21 +161,21 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bassett-artesian-normand"
   },
   {
-    "name": "Basset Blue De Gascogne",
+    "name": "Basset bleu de Gascogne",
     "slug": "basset-blue-de-gascogne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/basset-blue-de-gascogne"
   },
   {
-    "name": "Basset Fauve De Bretagne",
+    "name": "Basset Fauve de Bretagne",
     "slug": "bassett-fauve-de-bretagne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bassett-fauve-de-bretagne"
   },
   {
-    "name": "Bassethound",
+    "name": "Basset Hound",
     "slug": "bassethound",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -224,7 +224,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bedlington-terrier"
   },
   {
-    "name": "Bichon A Poil Frise",
+    "name": "Bichon à poil frisé",
     "slug": "bichon-a-poil-frise",
     "fciGroup": 9,
     "fciGroupName": "CANI DA COMPAGNIA",
@@ -252,7 +252,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/black-and-tan-coonhound"
   },
   {
-    "name": "Bloodhound Chien De Saint-Ubert",
+    "name": "Bloodhound Chien de Saint-Ubert",
     "slug": "bloodhound-chien-de-saint-ubert",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -294,7 +294,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bouledogue-francese"
   },
   {
-    "name": "Bovaro Del Bernese",
+    "name": "Bovaro del Bernese",
     "slug": "bovaro-del-bernese",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -315,14 +315,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bovaro-dell-entlebuch"
   },
   {
-    "name": "Bovaro Delle Ardenne",
+    "name": "Bovaro delle Ardenne",
     "slug": "bovaro-delle-ardenne",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bovaro-delle-ardenne"
   },
   {
-    "name": "Bovaro Delle Fiandre",
+    "name": "Bovaro delle Fiandre",
     "slug": "bovaro-delle-fiandre",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -350,14 +350,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bracco-d-auvergne"
   },
   {
-    "name": "Bracco Del Bourbonnais",
+    "name": "Bracco del Bourbonnais",
     "slug": "bracco-del-bourbonnais",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/bracco-del-bourbonnais"
   },
   {
-    "name": "Bracco Di Burgos",
+    "name": "Bracco di Burgos",
     "slug": "bracco-di-burgos",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
@@ -490,238 +490,238 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-corso"
   },
   {
-    "name": "Cane Da Ferma Boemo A Pelo Ruvido",
+    "name": "Cane da Ferma Boemo A Pelo Ruvido",
     "slug": "cane-da-ferma-boemo-a-pelo-ruvido",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-ferma-boemo-a-pelo-ruvido"
   },
   {
-    "name": "Cane Da Ferma Tedesco A Pelo Corto",
+    "name": "Cane da Ferma Tedesco A Pelo Corto",
     "slug": "cane-da-ferma-tedesco-a-pelo-corto",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-ferma-tedesco-a-pelo-corto"
   },
   {
-    "name": "Cane Da Ferma Tedesco A Pelo Duro",
+    "name": "Cane da Ferma Tedesco A Pelo Duro",
     "slug": "cane-da-ferma-tedesco-a-pelo-duro",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-ferma-tedesco-a-pelo-duro"
   },
   {
-    "name": "Cane Da Ferma Tedesco A Pelo Lungo",
+    "name": "Cane da Ferma Tedesco A Pelo Lungo",
     "slug": "cane-da-ferma-tedesco-a-pelo-lungo",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-ferma-tedesco-a-pelo-lungo"
   },
   {
-    "name": "Cane Da Ferma Tedesco A Pelo Ruvido",
+    "name": "Cane da Ferma Tedesco A Pelo Ruvido",
     "slug": "cane-da-ferma-tedesco-a-pelo-ruvido",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-ferma-tedesco-a-pelo-ruvido"
   },
   {
-    "name": "Cane Da Montagna Dei Pirenei",
+    "name": "Cane da Montagna dei Pirenei",
     "slug": "cane-da-montagna-dei-pirenei",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-montagna-dei-pirenei"
   },
   {
-    "name": "Cane Da Orso Della Carelia",
+    "name": "Cane da Orso della Carelia",
     "slug": "cane-da-orso-della-carelia",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-orso-della-carelia"
   },
   {
-    "name": "Cane Da Pastore Abruzzese Maremmano",
+    "name": "Cane da Pastore Abruzzese Maremmano",
     "slug": "cane-da-pastore-abruzzese-maremmano",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-abruzzese-maremmano"
   },
   {
-    "name": "Cane Da Pastore Australiano Kelpie",
+    "name": "Cane da Pastore Australiano Kelpie",
     "slug": "cane-da-pastore-australiano-kelpie",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-australiano-kelpie"
   },
   {
-    "name": "Cane Da Pastore Belga",
+    "name": "Cane da Pastore Belga",
     "slug": "cane-da-pastore-belga",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-belga"
   },
   {
-    "name": "Cane Da Pastore Bergamasco",
+    "name": "Cane da Pastore Bergamasco",
     "slug": "cane-da-pastore-bergamasco",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-bergamasco"
   },
   {
-    "name": "Cane Da Pastore Catalano",
+    "name": "Cane da Pastore Catalano",
     "slug": "cane-da-pastore-catalano",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-catalano"
   },
   {
-    "name": "Cane Da Pastore Croato",
+    "name": "Cane da Pastore Croato",
     "slug": "cane-da-pastore-croato",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-croato"
   },
   {
-    "name": "Cane Da Pastore D'Oropa",
+    "name": "Cane da Pastore D'Oropa",
     "slug": "cane-da-pastore-di-oropa",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-oropa"
   },
   {
-    "name": "Cane Da Pastore Dei Pirenei A Faccia Rasa",
+    "name": "Cane da Pastore dei Pirenei A Faccia Rasa",
     "slug": "cane-da-pastore-dei-pirenei-a-faccia-rasa",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-dei-pirenei-a-faccia-rasa"
   },
   {
-    "name": "Cane Da Pastore Dei Pirenei A Pelo Lungo",
+    "name": "Cane da Pastore dei Pirenei A Pelo Lungo",
     "slug": "cane-da-pastore-dei-pirenei-a-pelo-lungo",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-dei-pirenei-a-pelo-lungo"
   },
   {
-    "name": "Cane Da Pastore Del Caucaso",
+    "name": "Cane da Pastore del Caucaso",
     "slug": "cane-da-pastore-del-caucaso",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-del-caucaso"
   },
   {
-    "name": "Cane Da Pastore Dell'Asia Centrale",
+    "name": "Cane da Pastore Dell'Asia Centrale",
     "slug": "cane-da-pastore-dell-asia-centrale",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-dell-asia-centrale"
   },
   {
-    "name": "Cane Da Pastore Della Russia Meridionale",
+    "name": "Cane da Pastore della Russia Meridionale",
     "slug": "cane-da-pastore-della-russia-meridionale",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-della-russia-meridionale"
   },
   {
-    "name": "Cane Da Pastore Della Sila",
+    "name": "Cane da Pastore della Sila",
     "slug": "cane-da-pastore-della-sila",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-della-sila"
   },
   {
-    "name": "Cane Da Pastore Di Beauce",
+    "name": "Cane da Pastore di Beauce",
     "slug": "cane-da-pastore-di-beauce",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-beauce"
   },
   {
-    "name": "Cane Da Pastore Di Brie",
+    "name": "Cane da Pastore di Brie",
     "slug": "cane-da-pastore-di-brie",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-brie"
   },
   {
-    "name": "Cane Da Pastore Di Ciarplanina",
+    "name": "Cane da Pastore di Ciarplanina",
     "slug": "cane-da-pastore-di-ciarplanina",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-ciarplanina"
   },
   {
-    "name": "Cane Da Pastore Di Karst",
+    "name": "Cane da Pastore di Karst",
     "slug": "cane-da-pastore-di-karst",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-karst"
   },
   {
-    "name": "Cane Da Pastore Di Picardia",
+    "name": "Cane da Pastore di Picardia",
     "slug": "cane-da-pastore-di-picardia",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-picardia"
   },
   {
-    "name": "Cane Da Pastore Di Tatra",
+    "name": "Cane da Pastore di Tatra",
     "slug": "cane-da-pastore-di-tatra",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-di-tatra"
   },
   {
-    "name": "Cane Da Pastore Mallorquin",
+    "name": "Cane da Pastore Mallorquin",
     "slug": "cane-da-pastore-mallorquin",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-mallorquin"
   },
   {
-    "name": "Cane Da Pastore Olandese",
+    "name": "Cane da Pastore Olandese",
     "slug": "cane-da-pastore-olandese",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-olandese"
   },
   {
-    "name": "Cane Da Pastore Polacco Di Vallee",
+    "name": "Cane da Pastore Polacco di Vallee",
     "slug": "cane-da-pastore-polacco-di-vallee",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-polacco-di-vallee"
   },
   {
-    "name": "Cane Da Pastore Scozzese A Pelo Corto",
+    "name": "Cane da Pastore Scozzese A Pelo Corto",
     "slug": "cane-da-pastore-scozzese-a-pelo-corto",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-scozzese-a-pelo-corto"
   },
   {
-    "name": "Cane Da Pastore Scozzese A Pelo Lungo",
+    "name": "Cane da Pastore Scozzese A Pelo Lungo",
     "slug": "cane-da-pastore-scozzese-a-pelo-lungo",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-scozzese-a-pelo-lungo"
   },
   {
-    "name": "Cane Da Pastore Scozzese Shetland",
+    "name": "Cane da Pastore Scozzese Shetland",
     "slug": "cane-da-pastore-scozzese-shetland",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-pastore-scozzese-shetland"
   },
   {
-    "name": "Cane Da Sierra Di Estrela",
+    "name": "Cão da Serra da Estrela",
     "slug": "cane-da-sierra-di-estrela",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-da-sierra-di-estrela"
   },
   {
-    "name": "Cane De Castro Laboreiro",
+    "name": "Cane de Castro Laboreiro",
     "slug": "cane-de-castro-laboreiro",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -735,14 +735,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-dell-atlas"
   },
   {
-    "name": "Cane Delle Alpi Apuane",
+    "name": "Cane delle Alpi Apuane",
     "slug": "cane-delle-alpi-apuane",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-delle-alpi-apuane"
   },
   {
-    "name": "Cane Di San Bernardo",
+    "name": "Cane di San Bernardo",
     "slug": "cane-di-san-bernardo",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -763,35 +763,35 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-lupo-cecoslovacco"
   },
   {
-    "name": "Cane Lupo Di Saarloos",
+    "name": "Cane Lupo di Saarloos",
     "slug": "cane-lupo-di-saarloos",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cane-lupo-di-saarloos"
   },
   {
-    "name": "Cao Da Sierra De Aires",
+    "name": "Cão da Serra de Aires",
     "slug": "cao-da-sierra-de-aires",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cao-da-sierra-de-aires"
   },
   {
-    "name": "Cao De Agua",
+    "name": "Cão de Água",
     "slug": "cao-de-agua",
     "fciGroup": 8,
     "fciGroupName": "CANI DA RIPORTO CANI DA CERCA CANI DA ACQUA",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cao-de-agua"
   },
   {
-    "name": "Cao De Gado Transmontano",
+    "name": "Cao de Gado Transmontano",
     "slug": "cao-de-gado-transmontano",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cao-de-gado-transmontano"
   },
   {
-    "name": "Cao Fila De Sao Miguel",
+    "name": "Cao Fila de Sao Miguel",
     "slug": "cao-fila-de-sao-miguel",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -868,7 +868,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/cimarron-uruguayo"
   },
   {
-    "name": "Ciobanesc Romanesc De Bucovina",
+    "name": "Ciobanesc Romanesc de Bucovina",
     "slug": "ciobanesc-romanesc-de-bucovina",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -910,7 +910,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/continental-bulldog"
   },
   {
-    "name": "Coton De Tulear",
+    "name": "Coton de Tuléar",
     "slug": "coton-de-tulear",
     "fciGroup": 9,
     "fciGroupName": "CANI DA COMPAGNIA",
@@ -973,7 +973,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/dogo-argentino"
   },
   {
-    "name": "Dogue De Bordeaux",
+    "name": "Dogue de Bordeaux",
     "slug": "dogue-de-bordeaux",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -1008,7 +1008,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/english-toy-terrier-black-and-tan"
   },
   {
-    "name": "Epagneul Blue De Picardie",
+    "name": "Epagneul Blue de Picardie",
     "slug": "epagneul-blue-de-picardie",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
@@ -1022,7 +1022,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/epagneul-breton"
   },
   {
-    "name": "Epagneul De Pont - Audemer",
+    "name": "Epagneul de Pont - Audemer",
     "slug": "epagneul-de-pont-audemer",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
@@ -1043,7 +1043,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/epagneul-nano-continentale"
   },
   {
-    "name": "Epagneul Olandese Di Drent",
+    "name": "Epagneul Olandese di Drent",
     "slug": "epagneul-olandese-di-drent",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
@@ -1134,7 +1134,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/francais-tricolore"
   },
   {
-    "name": "Galgo Espanol",
+    "name": "Galgo Español",
     "slug": "galgo-espanol",
     "fciGroup": 10,
     "fciGroupName": "LEVRIERI",
@@ -1204,7 +1204,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/grand-basset-griffon-vendeen"
   },
   {
-    "name": "Grand Bleu De Gascogne",
+    "name": "Grand Bleu de Gascogne",
     "slug": "grand-bleu-de-gascogne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -1239,14 +1239,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/greyhound"
   },
   {
-    "name": "Griffon Bleu De Gascogne",
+    "name": "Griffon Bleu de Gascogne",
     "slug": "griffon-bleu-de-gascogne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/griffon-bleu-de-gascogne"
   },
   {
-    "name": "Griffon Fauve De Bretagne",
+    "name": "Griffon Fauve de Bretagne",
     "slug": "griffon-fauve-de-bretagne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -1274,7 +1274,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/griffone-belga"
   },
   {
-    "name": "Griffone Di Bruxelles",
+    "name": "Griffone di Bruxelles",
     "slug": "griffone-di-bruxelles",
     "fciGroup": 9,
     "fciGroupName": "CANI DA COMPAGNIA",
@@ -1330,14 +1330,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/hovawart"
   },
   {
-    "name": "Hyghenhund",
+    "name": "Hygenhund",
     "slug": "hyghenhund",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/hyghenhund"
   },
   {
-    "name": "Iceland Dog- Cane Da Pastore Di Islanda",
+    "name": "Iceland Dog- Cane da Pastore di Islanda",
     "slug": "iceland-dog-cane-da-pastore-di-islanda",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
@@ -1400,7 +1400,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/kai"
   },
   {
-    "name": "Kangal Coban Kopegi (Ex Cane Da Pastore Dell'Anatolia)",
+    "name": "Kangal Coban Kopegi (Ex Cane da Pastore Dell'Anatolia)",
     "slug": "kangal-coban-kopegi",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -1449,7 +1449,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/korea-jindo-dog"
   },
   {
-    "name": "Kromforhlander",
+    "name": "Kromfohrländer",
     "slug": "kromforhlander",
     "fciGroup": 9,
     "fciGroupName": "CANI DA COMPAGNIA",
@@ -1477,14 +1477,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/lagotto-romagnolo"
   },
   {
-    "name": "Laika Della Siberia Occidentale",
+    "name": "Laika della Siberia Occidentale",
     "slug": "laika-della-siberia-occidentale",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/laika-della-siberia-occidentale"
   },
   {
-    "name": "Laika Della Siberia Orientale",
+    "name": "Laika della Siberia Orientale",
     "slug": "laika-della-siberia-orientale",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
@@ -1526,7 +1526,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/lapinkoira"
   },
   {
-    "name": "Lapinporokoira - Pastore Finlandese Della Lapponia",
+    "name": "Lapinporokoira - Pastore Finlandese della Lapponia",
     "slug": "lapinporokoira-pastore-finlandese-della-lapponia",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
@@ -1589,7 +1589,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/mastiff"
   },
   {
-    "name": "Mastino Dei Pirenei",
+    "name": "Mastino dei Pirenei",
     "slug": "mastino-dei-pirenei",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -1603,7 +1603,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/mastino-napoletano"
   },
   {
-    "name": "Mastino Siciliano/Cane Di Mannara",
+    "name": "Mastino Siciliano/Cane di Mannara",
     "slug": "mastino-siciliano-cane-di-mannara",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -1708,7 +1708,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/parson-russell-terrier"
   },
   {
-    "name": "Pastore Della Lessinia E Del Lagorai",
+    "name": "Pastore della Lessinia E del Lagorai",
     "slug": "pastore-della-lessinia-e-del-lagorai",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -1736,7 +1736,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/pechinese"
   },
   {
-    "name": "Perro De Agua Espanol",
+    "name": "Perro de Agua Español",
     "slug": "perro-de-agua-espanol",
     "fciGroup": 8,
     "fciGroupName": "CANI DA RIPORTO CANI DA CERCA CANI DA ACQUA",
@@ -1750,7 +1750,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/perro-dogo-mallorquin"
   },
   {
-    "name": "Perro Sin Pelo Del Peru'",
+    "name": "Perro sin pelo del Perú",
     "slug": "perro-sin-pelo-del-peru",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
@@ -1764,14 +1764,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/petit-basset-griffon-vendeen"
   },
   {
-    "name": "Petit Bleu De Gascogne",
+    "name": "Petit Bleu de Gascogne",
     "slug": "petit-bleu-de-gascogne",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/petit-bleu-de-gascogne"
   },
   {
-    "name": "Pharaon Hound",
+    "name": "Pharaoh Hound",
     "slug": "pharaon-hound",
     "fciGroup": 5,
     "fciGroupName": "CANI TIPO SPITZ E TIPO PRIMITIVO",
@@ -1806,7 +1806,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/piccolo-muensterlander"
   },
   {
-    "name": "Piccolo Segugio Della Svizzera",
+    "name": "Piccolo Segugio della Svizzera",
     "slug": "piccolo-segugio-della-svizzera",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -1932,14 +1932,14 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/riesenschnauzer"
   },
   {
-    "name": "Romanian Carpathian Sheperd Dog",
+    "name": "Romanian Carpathian Shepherd Dog",
     "slug": "romanian-carpathian-sheperd-dog",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/romanian-carpathian-sheperd-dog"
   },
   {
-    "name": "Romanian Mioritic Sheperd Dog",
+    "name": "Romanian Mioritic Shepherd Dog",
     "slug": "romanian-mioritic-sheperd-dog",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -1995,7 +1995,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/schiller-stovare"
   },
   {
-    "name": "Schipperkee",
+    "name": "Schipperke",
     "slug": "schipperke",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -2058,28 +2058,28 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/segugio-dell-istria-a-pelo-raso"
   },
   {
-    "name": "Segugio Della Bosnia A Pelo Duro",
+    "name": "Segugio della Bosnia A Pelo Duro",
     "slug": "segugio-della-bosnia-a-pelo-duro",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/segugio-della-bosnia-a-pelo-duro"
   },
   {
-    "name": "Segugio Della Stiria A Pelo Ruvido",
+    "name": "Segugio della Stiria A Pelo Ruvido",
     "slug": "segugio-della-stiria-a-pelo-ruvido",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/segugio-della-stiria-a-pelo-ruvido"
   },
   {
-    "name": "Segugio Della Transilvania",
+    "name": "Segugio della Transilvania",
     "slug": "segugio-della-transilvania",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/segugio-della-transilvania"
   },
   {
-    "name": "Segugio Della Westfalia",
+    "name": "Segugio della Westfalia",
     "slug": "segugio-della-westfalia",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -2121,7 +2121,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/segugio-maremmano"
   },
   {
-    "name": "Segugio Montenegrino Da Montagna (Ex Segugio Yugoslavo Da Montagna)",
+    "name": "Segugio Montenegrino da Montagna (Ex Segugio Yugoslavo da Montagna)",
     "slug": "segugio-yugoslavo-da-montagna",
     "fciGroup": 6,
     "fciGroupName": "SEGUGI E CANI PER PISTA DI SANGUE",
@@ -2268,7 +2268,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/smaalandsstovare"
   },
   {
-    "name": "Smoushound Olandese",
+    "name": "Smoushond olandese",
     "slug": "smoushound-olandese",
     "fciGroup": 2,
     "fciGroupName": "CANI DI TIPO PINSCHER E SCHNAUZER- MOLOSSOIDI E CANI BOVARI SVIZZERI",
@@ -2289,7 +2289,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/spaniel-tedesco"
   },
   {
-    "name": "Spino Degli Iblei",
+    "name": "Spino degli Iblei",
     "slug": "spino-degli-iblei",
     "fciGroup": 1,
     "fciGroupName": "CANI DA PASTORE E BOVARI (ESCLUSI BOVARI SVIZZERI)",
@@ -2331,7 +2331,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/springer-spaniel-inglese"
   },
   {
-    "name": "Stabyhound",
+    "name": "Stabyhoun",
     "slug": "stabyhound",
     "fciGroup": 7,
     "fciGroupName": "CANI DA FERMA",
@@ -2380,7 +2380,7 @@
     "enciUrl": "https://www.enci.it/libro-genealogico/razze/terrier-boemo"
   },
   {
-    "name": "Terrier Brazileiro",
+    "name": "Terrier Brasileiro",
     "slug": "terrier-brazileiro",
     "fciGroup": 3,
     "fciGroupName": "TERRIER",

@@ -1,7 +1,7 @@
+import '../breed-catalogue.css';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  ArrowLeft,
   Brain,
   Heart,
   PawPrint,
@@ -11,11 +11,9 @@ import {
 } from 'lucide-react';
 import { loadFciBreeds, type FciBreed } from '../lib/fciBreeds';
 import { RouteLink } from '../components/RouteLink';
-import { FCI_GROUP_CONTENT } from '../lib/fciGroups';
-import { useRouter } from '../lib/RouterContext';
+import { FCI_GROUP_NAMES, FCI_GROUP_CONTENT } from '../lib/fciGroups';
 
 export function FciGroupPage({ group, initialBreeds }: { group: number; initialBreeds?: FciBreed[] }) {
-  const { navigate } = useRouter();
   const [groupName, setGroupName] = useState(initialBreeds?.[0]?.fciGroupName || '');
   const [breeds, setBreeds] = useState<FciBreed[]>(initialBreeds || []);
   const [breedQuery, setBreedQuery] = useState('');
@@ -65,18 +63,9 @@ export function FciGroupPage({ group, initialBreeds }: { group: number; initialB
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <main className="pc-catalogue-page min-h-screen">
       <div className="max-w-5xl mx-auto px-5 md:px-6 py-10">
-        <button
-          onClick={() => {
-            if (window.history.length > 1) window.history.back();
-            else navigate('/prima-del-cane');
-          }}
-          className="flex items-center gap-2 text-sm text-stone-600 hover:text-emerald-700 mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Indietro
-        </button>
+        <nav aria-label="Percorso" className="pc-breadcrumbs"><RouteLink to="/impara">Impara</RouteLink><span aria-hidden>›</span><RouteLink to="/razze">Razze</RouteLink><span aria-hidden>›</span><span aria-current="page">Gruppo {group}</span></nav>
 
         <section className="bg-white rounded-3xl border border-stone-200 p-7 md:p-10">
           <div className="flex items-start gap-4">
@@ -94,7 +83,7 @@ export function FciGroupPage({ group, initialBreeds }: { group: number; initialB
               </h1>
 
               <p className="text-stone-600 mt-3">
-                {groupName}
+                {FCI_GROUP_NAMES[group]}
               </p>
             </div>
           </div>
@@ -161,7 +150,7 @@ export function FciGroupPage({ group, initialBreeds }: { group: number; initialB
           <div className="relative mt-6">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
             <input
-              type="search"
+              type="search" aria-label="Cerca una razza nel gruppo"
               value={breedQuery}
               onChange={(event) => setBreedQuery(event.target.value)}
               placeholder="Cerca una razza nel gruppo..."
@@ -211,12 +200,11 @@ export function FciGroupPage({ group, initialBreeds }: { group: number; initialB
           </p>
 
           <p className="text-stone-600 mt-3">
-            Presto qui potrai continuare con lezioni gratuite sulla corretta
-            gestione del cane.
+            <RouteLink className="underline" to="/impara">Leggi le lezioni gratuite</RouteLink> oppure <RouteLink className="underline" to="/razze">esplora un altro gruppo</RouteLink>.
           </p>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
 

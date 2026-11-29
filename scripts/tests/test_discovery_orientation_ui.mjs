@@ -33,14 +33,30 @@ try{
     await p.goto(base+'/prima-del-cane');await p.getByRole('heading',{name:'Qual è il tuo rapporto attuale con i cani?'}).waitFor();await snap('before-dog');
     await ctx.close();continue;
   }
-  await p.goto(base+'/search');await empty().waitFor();
+  await p.goto(base+'/search');await p.getByRole('region',{name:'Inizia la ricerca'}).waitFor();
+  assert.equal(await empty().count(),0);assert.equal(await p.getByRole('button',{name:/Filtri facoltativi/}).count(),0);
+  await p.getByRole('button',{name:'Cerca',exact:true}).click();await empty().waitFor();
   assert.equal(await p.getByLabel('Ordina per').count(),0);assert.equal(await p.getByRole('button',{name:'Azzera filtri',exact:true}).count(),0);
-  const city=p.getByRole('textbox',{name:/Città o zona/});
+  const city=p.getByLabel(/Città o zona/).first();
   const inputBounds=await city.boundingBox(),gpsBounds=await p.getByRole('button',{name:'Usa la mia posizione'}).boundingBox();
   assert.ok(inputBounds.y+inputBounds.height<=gpsBounds.y,'GPS must not overlap city field');
   assert.ok(inputBounds.width>=200,'long town names get usable horizontal space');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await snap('discovery');await p.getByRole('button',{name:'Cambia zona'}).click();assert.ok(await city.evaluate(n=>n===document.activeElement));
+  await city.fill('San');
+  const list=p.getByRole('listbox', {name:'Comuni suggeriti'});
+  await list.getByRole('option').first().waitFor();
+  await city.press('Escape');
+  await city.press('ArrowUp');
+  const picked=list.getByRole('option', {selected:true});
+  await picked.waitFor();
+  assert.ok(await picked.evaluate(row => {
+    const option=row.getBoundingClientRect(), list=row.parentElement.getBoundingClientRect();
+    return option.top >= list.top && option.bottom <= list.bottom;
+  }), 'Last highlighted municipality stays visible');
+  await city.press('Enter');
+  await list.waitFor({state:'hidden'});
+  assert.equal(await city.evaluate(el=>el===document.activeElement),true);
   response='hold';
   const received = p.waitForRequest(r=>r.url().endsWith('/search_public_professionals') && r.postDataJSON()?.p_zone_text==='Comune dimostrativo');
   await city.fill('Comune dimostrativo');await city.press('Enter');await p.getByText('Caricamento dei risultati…',{exact:true}).waitFor();
@@ -56,6 +72,11 @@ try{
   await p.goto(base+'/impara');await p.getByRole('button',{name:'Inizia dalle basi'}).click();const first=p.locator('.im-reading h2').first(),outline=p.locator('.im-outline');
   await first.waitFor();assert.ok(await first.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.im-outline'))&Node.DOCUMENT_POSITION_FOLLOWING)));
   if(width===375)assert.ok((await first.boundingBox()).y<(await outline.boundingBox()).y);
+  const note=p.getByRole('textbox', {name:/Il tuo appunto/}).first();
+  await note.fill('Con Milo ho osservato le distanze in passeggiata.');
+  await p.reload();
+  await note.waitFor();
+  assert.equal(await note.inputValue(),'Con Milo ho osservato le distanze in passeggiata.');
   const lesson=p.url();await p.goto(base+'/impara');await p.getByRole('button',{name:'Riprendi il percorso'}).click();assert.equal(p.url(),lesson);
   await p.goto(base+'/prima-del-cane');await p.getByText('Domanda 1 di 8',{exact:true}).waitFor();await p.getByText('0 di 8 risposte date',{exact:true}).waitFor();
   const answer=p.getByRole('button',{name:/Sarebbe il mio primo cane/});const ab=await answer.boundingBox();assert.ok(ab.y>=0&&ab.y+ab.height<=height,'first full answer should be inside initial viewport');

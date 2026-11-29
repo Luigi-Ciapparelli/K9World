@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react';
 import '../discovery.css';
+import { useComboboxDismiss } from '../lib/useComboboxDismiss';
+import { useVisibleOption } from '../lib/useVisibleOption';
+import { nearestMunicipality, queryCoordinates } from '../lib/discoveryCriteria';
 import {
   Home,
   Check,
@@ -37,36 +40,26 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
   const geoRequest = useRef<symbol | null>(null);
   const [locationMessage, setLocationMessage] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
-  const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [highlight, setHighlight] = useState(-1);
+  const optionsId = useId() + '-cities';
   const [cities, setCities] = useState<ItalianCity[]>([]);
   const [selectedCity, setSelectedCity] = useState<ItalianCity | null>(null);
   const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
 
+  const params = new URLSearchParams(path.split('?')[1] || '');
+  const currentType = params.get('type'), nextAddress = params.get('address') || '', currentDiscipline = params.get('discipline') || '';
+  const focusId = params.get('training'), point = queryCoordinates(params), lat = point?.lat, lng = point?.lng;
   useEffect(() => {
-    const params = path.includes('?')
-      ? new URLSearchParams(path.split('?')[1])
-      : new URLSearchParams();
-
-    const type = params.get('type');
-    const nextAddress = params.get('address') || '';
-    const lat = Number(params.get('lat'));
-    const lng = Number(params.get('lng'));
-    const hasCoords =
-      params.get('lat') !== null &&
-      params.get('lng') !== null &&
-      Number.isFinite(lat) &&
-      Number.isFinite(lng);
-
-    setServizio(sport ? 'trainer' : type ? type as ServiceCategoryType : exhibitions ? 'groomer' : 'trainer');
-    setDiscipline(params.get('discipline') || '');
-    setTrainingFocus(readTrainingFocus(params.get('training')) || 'companion');
-    setAddress(nextAddress);
-    setSelectedCity(null);
-    setGpsCoords(hasCoords ? { lat, lng } : null);
-    setLocationAccuracy(null);
+    setServizio(sport ? 'trainer' : services.find(s => s.id === currentType)?.id || (exhibitions ? 'groomer' : 'trainer'));
+    setDiscipline(currentDiscipline);
+    setTrainingFocus(readTrainingFocus(focusId) || 'companion');
+    setAddress(nextAddress);setSelectedCity(null);
+    setGpsCoords(lat !== undefined && lng !== undefined ? {lat,lng} : null);
+    setSuggestionsOpen(false);setHighlight(-1);
     setLocationMessage(''); setLocationLoading(false);
     return () => { geoRequest.current = null; };
-  }, [path, sport, exhibitions]);
+  }, [sport, exhibitions, services, currentType, currentDiscipline, focusId, nextAddress, lat, lng]);
 
   useEffect(() => {
     let active = true;
@@ -105,18 +98,26 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
       .slice(0, 8);
   }, [address, cities, selectedCity, gpsCoords]);
 
-  const handleCerca = (focusOverride?: TrainingFocus) => {
-    let city = selectedCity;
+  const listOpen = suggestionsOpen && suggestions.length > 0;
+  const activeId = listOpen && suggestions[highlight] ? optionsId + '-' + suggestions[highlight].code : undefined;
+  const cityField = useRef<HTMLDivElement>(null);
+  const dismissCities = useCallback(() => { setSuggestionsOpen(false); setHighlight(-1); }, []);
+  useComboboxDismiss(suggestionsOpen, cityField, dismissCities);
+  useVisibleOption(activeId);
 
+  const selectSuggestion = (city: ItalianCity) => {
+    geoRequest.current = null;
+    setAddress(cityLabel(city));setSelectedCity(city);setGpsCoords(null);
+    setSuggestionsOpen(false);setHighlight(-1);setLocationMessage('');setLocationLoading(false);
+  };
+
+  const handleCerca = (focusOverride?: TrainingFocus) => {
+    setSuggestionsOpen(false);setHighlight(-1);
+    let city = selectedCity;
     if (!city && address.trim()) {
       const needle = normalizeCitySearch(address);
-
-      city =
-        cities.find(
-          (candidate) =>
-            normalizeCitySearch(cityLabel(candidate)) === needle ||
-            normalizeCitySearch(candidate.name) === needle
-        ) || null;
+      const matching = cities.filter(c => normalizeCitySearch(cityLabel(c)) === needle || normalizeCitySearch(c.name) === needle);
+      city = matching.length === 1 ? matching[0] : null;
     }
 
     const coords =
@@ -125,13 +126,14 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
 
     const params = new URLSearchParams({
       type: sport || focusOverride ? 'trainer' : service,
-      address,
+      cerca: '1',
     });
+    if (address.trim()) params.set('address', address.trim());
 
     const currentParams = path.includes('?')
       ? new URLSearchParams(path.split('?')[1])
       : new URLSearchParams();
-    ['source', 'topic', 'intent'].forEach((key) => {
+    ['source', 'topic', 'intent', 'subject', 'max_price', 'experience_step', 'sort'].forEach((key) => {
       const value = currentParams.get(key);
       if (value) params.set(key, value);
     });
@@ -156,14 +158,18 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
     if (!navigator.geolocation) {
       setLocationMessage('La posizione non è disponibile. Puoi scrivere il comune.'); return;
     }
-    setLocationLoading(true); setLocationMessage(''); setLocationAccuracy(null);
-    navigator.geolocation.getCurrentPosition(pos => {
-      if (sequence !== geoRequest.current) return;
-      const squaredDistance = (c: ItalianCity) => (c.lat - pos.coords.latitude) ** 2 + (c.lng - pos.coords.longitude) ** 2;
-      const nearest = cities.length ? cities.reduce((best, c) => squaredDistance(c) < squaredDistance(best) ? c : best) : null;
-      setGpsCoords({lat: pos.coords.latitude, lng: pos.coords.longitude});
-      setSelectedCity(null); setAddress(nearest ? cityLabel(nearest) : 'Posizione attuale');
-      setLocationLoading(false); setLocationAccuracy(pos.coords.accuracy);
+    setLocationLoading(true);setLocationMessage('');setSuggestionsOpen(false);setHighlight(-1);
+    navigator.geolocation.getCurrentPosition(async pos => {
+      try {
+        const catalogue = cities.length ? cities : await loadItalianCities();
+        if (sequence !== geoRequest.current) return;
+        const nearest = nearestMunicipality(pos.coords.latitude, pos.coords.longitude, catalogue);
+        if (!nearest) {setLocationMessage('Non trovo un comune italiano vicino. Scrivi la città in cui vuoi cercare.');return;}
+        setSelectedCity(nearest);setGpsCoords(null);setAddress(cityLabel(nearest));
+        setLocationMessage('Comune individuato. La ricerca parte dal centro del comune.');
+      } catch {
+        if (sequence === geoRequest.current) setLocationMessage('Non riesco a trovare il comune. Scrivi la città e premi Cerca.');
+      } finally {if (sequence === geoRequest.current) setLocationLoading(false);}
     }, () => {
       if (sequence !== geoRequest.current) return;
       setLocationLoading(false); setLocationMessage('Posizione non disponibile. Inserisci il comune e premi Cerca.');
@@ -220,31 +226,44 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
       </div>}
       <label htmlFor="search-address" className="pc-search-city-label">Città o zona <span>(facoltativa)</span></label>
       <div className="pc-search-fields">
-        <div className="pc-search-city-group">
+        <div className="pc-search-city-group" ref={cityField}>
           <div className="pc-search-city-field"><MapPin aria-hidden="true" size={18}/>
             <input id="search-address" ref={cityInputRef} name="address" type="text" autoComplete="off"
-              placeholder="Es. Polignano a Mare" value={address} maxLength={120}
-              onChange={e => {geoRequest.current = null;setAddress(e.target.value);setSelectedCity(null);setGpsCoords(null);setLocationLoading(false);setLocationAccuracy(null);setLocationMessage('');}} />
+              role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls={optionsId}
+              aria-activedescendant={activeId}
+              placeholder="Es. Rimini" value={address} maxLength={120}
+              onChange={e => {geoRequest.current = null;setAddress(e.target.value);setSelectedCity(null);setGpsCoords(null);setLocationLoading(false);setLocationMessage('');setSuggestionsOpen(true);setHighlight(-1);}}
+              onKeyDown={e => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key==='Escape' && listOpen) {e.preventDefault();e.stopPropagation();setSuggestionsOpen(false);setHighlight(-1);return;}
+                if (e.key==='ArrowDown' || e.key==='ArrowUp') {
+                  if (address.trim().length<2 || selectedCity || gpsCoords) return;
+                  e.preventDefault();setSuggestionsOpen(true);
+                  if (suggestions.length) setHighlight(i => e.key==='ArrowDown' ? (i+1)%suggestions.length : (i<1?suggestions.length-1:i-1));
+                } else if (e.key==='Enter' && activeId) {
+                  e.preventDefault();selectSuggestion(suggestions[highlight]);
+                }
+              }} />
           </div>
-          {suggestions.length > 0 && <div className="pc-city-options" aria-label="Comuni suggeriti">
-            {suggestions.map(city => <button key={city.code} type="button"
-              onClick={() => {setAddress(cityLabel(city));setSelectedCity(city);setGpsCoords(null);}}>
+          <ul id={optionsId} hidden={!listOpen} role="listbox" className="pc-city-options" aria-label="Comuni suggeriti">
+            {suggestions.map((city, i) => <li key={city.code} role="option" id={optionsId+'-'+city.code} aria-selected={highlight===i}
+              onMouseDown={e=>e.preventDefault()} onClick={() => selectSuggestion(city)}>
               <strong>{city.name}</strong> <span>({city.province}) · {city.region}</span>
-            </button>)}
-          </div>}
+            </li>)}
+          </ul>
         </div>
         <button type="submit" className="pc-btn pc-btn-primary pc-search-submit"><Search size={18} aria-hidden="true" />{sport ? 'Trova addestratore per disciplina' : 'Cerca'}</button>
       </div>
       <div className="pc-search-position">
         <button type="button" onClick={handleUseLocation} disabled={locationLoading}><Navigation size={15} aria-hidden="true"/>Usa la mia posizione</button>
-        <span aria-live="polite">{locationLoading ? 'Rilevamento in corso…' : locationAccuracy !== null ? `Posizione rilevata (±${Math.round(locationAccuracy)} m).` : locationMessage}</span>
+        <span aria-live="polite">{locationLoading ? 'Rilevamento in corso…' : locationMessage}</span>
       </div>
-      {!sport && !exhibitions && service === 'trainer' && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--pc-muted-600)]" aria-label="Attività specifiche">
-        <span>Cerchi un’attività specifica?</span>
-        {TRAINING_ACTIVITIES.filter(item => item.id !== 'companion').map(item => <button key={item.id} type="button"
-          aria-pressed={trainingFocus === item.id} onClick={() => handleCerca(item.id)}
-          className="min-h-[44px] underline underline-offset-4 hover:text-[var(--pc-forest-700)]">{item.label}</button>)}
-      </div>}
+      {!sport && !exhibitions && service === 'trainer' && <details className="pc-search-specialisms">
+        <summary>Attività con bestiame o cani da caccia</summary>
+        <div>{TRAINING_ACTIVITIES.filter(item => item.id !== 'companion').map(item => <button key={item.id} type="button"
+          aria-pressed={trainingFocus === item.id} onClick={() => handleCerca(item.id)}>{item.label}</button>)}</div>
+      </details>}
+
     </form>
   );
 }

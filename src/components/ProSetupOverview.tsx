@@ -1,11 +1,11 @@
 import { ArrowRight, Check, Compass, MapPin, UserRound, FileText, Package, Camera, CalendarDays, MessageCircle, Users, BookOpen, RefreshCw } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { useRouter } from '../lib/RouterContext';
 import { continuityEnabled } from '../lib/continuity';
 import { profileSetupStatus, baseSetupSteps, extraSetupSteps, readExploredTools, setupPath, toolTours, type SetupStep } from '../lib/proSetup';
 
-export function ProSetupOverview({ name, pro, services, onOpen }: { name: string; pro: Record<string, unknown> | null; services: Array<{ active: boolean }>; onOpen: (step: SetupStep) => void }) {
+export function ProSetupOverview({ name, pro, services, onOpen, preview }: { preview?:ReactNode; name: string; pro: Record<string, unknown> | null; services: Array<{ active: boolean }>; onOpen: (step: SetupStep) => void }) {
   const { user } = useAuth();
   const { navigate } = useRouter();
   const [tab, setTab] = useState<'profile' | 'tools'>('profile');
@@ -29,6 +29,7 @@ export function ProSetupOverview({ name, pro, services, onOpen }: { name: string
           : <button type="button" className="pg-secondary" onClick={() => setTab('tools')}>Esplora gli strumenti</button>}
       </div>
     </header>
+    {preview}
     <div className="pg-tabs" role="tablist" aria-label="Il tuo percorso" onKeyDown={event => { if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); const next = tab === "profile" ? "tools" : "profile"; setTab(next); document.getElementById(`pg-${next}-tab`)?.focus(); } }}><button id="pg-profile-tab" role="tab" tabIndex={tab === 'profile' ? 0 : -1} aria-selected={tab === 'profile'} aria-controls="pg-profile-panel" onClick={() => setTab('profile')}><span>Profilo</span></button><button id="pg-tools-tab" role="tab" tabIndex={tab === 'tools' ? 0 : -1} aria-selected={tab === 'tools'} aria-controls="pg-tools-panel" onClick={() => setTab('tools')}><span>Esplora gli strumenti</span></button></div>
     {tab === 'profile' ? <section id="pg-profile-panel" role="tabpanel" aria-labelledby="pg-profile-tab" className="pg-panel-enter">
       <div className="pg-section-heading"><div><h2>I quattro passaggi di base</h2><p>Ogni passaggio si salva separatamente. Puoi aprirli nell’ordine che preferisci.</p></div>{user && approved && <a href={`/p/${user.id}`} target="_blank" rel="noreferrer" className="pg-text-link">Apri profilo pubblico <ArrowRight size={16} /></a>}</div>
