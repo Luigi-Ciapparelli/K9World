@@ -27,6 +27,8 @@ try {
  const {context,page}=await setup();
  await page.goto(base+'/#/impara');
  await page.getByRole('heading',{name:'Vivere meglio insieme si impara.'}).waitFor();
+ const notebookHelp = page.getByRole('link', { name: 'Trova un addestratore', exact: true });
+ assert.equal(await notebookHelp.getAttribute('href'), '/search?type=trainer&source=impara');
  assert.equal(await page.getByRole('link',{name:/LEZIONE/}).count(),8);
  assert.deepEqual(await page.locator('.im-lesson-card').evaluateAll(cards=>cards.map(c=>c.getAttribute('href'))),lessons.map(l=>`/impara/stage-1/${l.slug}`));
  assert.deepEqual(await page.locator('.im-lesson-card .im-eyebrow').allTextContents(),lessons.map((_,i)=>`LEZIONE 0${i+1}`));
@@ -56,6 +58,20 @@ try {
  await page.getByRole('heading',{name:'Lezione completata.'}).waitFor();
  assert.equal(await page.getByRole('radio').first().isDisabled(),true,'submitted answers cannot change under stale feedback');
  if(screenshots)await page.screenshot({path:`${screenshots}/impara-verifica.png`,fullPage:true});
+ const lessonHelp = page.getByRole('region', { name: 'Vuoi parlarne con un professionista?' });
+ await lessonHelp.getByRole('link', { name: 'Trova aiuto per il cane' }).click();
+ await page.getByText('Continui da Impara', { exact: true }).waitFor();
+ await page.getByLabel('Città o zona').fill('Rimini');
+ await page.getByRole('button', { name: 'Cerca', exact: true }).click();
+ await page.waitForURL(url => url.searchParams.get('address') === 'Rimini');
+ const searchParams = new URL(page.url()).searchParams;
+ assert.equal(searchParams.get('type'), 'trainer');
+ assert.equal(searchParams.get('source'), 'impara');
+ assert.equal(searchParams.get('topic'), lessons[0].slug);
+ assert.equal(searchParams.get('training') ?? 'companion', 'companion');
+ await page.goBack();
+ await page.goBack();
+ await page.getByRole('heading', { name: lessons[0].title, exact: true }).waitFor();
  await page.getByRole('link',{name:'Lezione successiva'}).click();
  await page.getByRole('heading',{name:lessons[1].title,exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Ho letto questa parte',exact:true}).count(),lessons[1].sublessons.length,'lesson-local state reset');
@@ -136,6 +152,12 @@ try {
  if(screenshots)await mobile.page.screenshot({path:`${screenshots}/impara-mobile.png`,fullPage:true});
  await mobile.page.getByRole('button',{name:'Inizia dalle basi'}).click();
  assert.ok(await mobile.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile lesson overflow');
+ const mobileHelp = mobile.page.getByRole('region', { name: 'Vuoi parlarne con un professionista?' })
+   .getByRole('link', { name: 'Trova aiuto per il cane', exact: true });
+ await mobileHelp.tap();
+ await mobile.page.getByText('Continui da Impara', { exact: true }).waitFor();
+ await mobile.page.goBack();
+ await mobile.page.getByRole('heading', { name: lessons[0].title, exact: true }).waitFor();
  await mobile.page.evaluate(()=>{localStorage.setItem('pawconnect-theme','dark');});await mobile.page.reload();
  await mobile.page.getByRole('heading',{name:lessons[0].title,exact:true}).waitFor();
  if(screenshots)await mobile.page.screenshot({path:`${screenshots}/impara-dark-mobile.png`,fullPage:true});
