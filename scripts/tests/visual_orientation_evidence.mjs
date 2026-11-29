@@ -111,7 +111,7 @@ const readyH1=async p=>{await p.locator('h1').first().waitFor();};
 const scenes=[
   {id:'home',title:'Prima visita',route:'/',ready:readyH1},
   {id:'accesso',title:'Accesso',route:'/signin',ready:p=>p.getByRole('button',{name:'Accedi',exact:true}).waitFor()},
-  {id:'iscrizione',title:'Iscrizione',route:'/signup',ready:p=>group==='prima'?p.getByRole('button',{name:'Continua',exact:true}).waitFor():p.locator('form input').first().waitFor()},
+  {id:'iscrizione',title:'Iscrizione',route:'/signup',ready:p=>p.locator('form input').first().waitFor()},
   {id:'cliente-nuovo',title:'Prima visita del cliente',person:'owner-new',route:'/#/owner',ready:readyH1},
   {id:'cliente',title:'Area cliente con appuntamenti',person:'owner',route:'/#/owner',ready:readyH1},
   {id:'cani',title:'I miei cani · con e senza foto',person:'owner',route:'/#/owner/dogs',ready:async p=>{await has(p,longName);await has(p,shortName);await p.waitForFunction(()=>[...document.images].some(i=>i.src.includes('demo-portrait')&&i.complete&&i.naturalWidth===240));}},
