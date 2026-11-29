@@ -36,8 +36,8 @@ const owner: HelpArticle[] = [
 ];
 const professional: HelpArticle[] = [
   { id: 'pro-profile', title: 'Completo il profilo della mia attività', keywords: 'centro addestratore servizi foto banner competenze zona prezzo',
-    paragraphs: ['In Profilo e servizi segui i passaggi per presentare l’attività, indicare zona e servizi, aggiungere foto e descrivere esperienza e qualifiche.', 'Controlla le informazioni prima di chiedere la pubblicazione. Il profilo pubblico e le verifiche delle singole credenziali hanno stati distinti.'],
-    links: [{ label: 'Profilo e servizi', to: '/pro/settings' }] },
+    paragraphs: ['In Profilo guidato segui i passaggi per presentare l’attività, indicare zona e servizi, aggiungere foto e descrivere esperienza e qualifiche.', 'Controlla le informazioni prima di chiedere la pubblicazione. Il profilo pubblico e le verifiche delle singole credenziali hanno stati distinti.'],
+    links: [{ label: 'Profilo guidato', to: '/pro/settings' }] },
   { id: 'pro-requests', title: 'Gestisco richieste e messaggi', keywords: 'prenotazione accettare rifiutare cliente note risposta',
     paragraphs: ['In Prenotazioni trovi le richieste con cliente, cane, servizio e note. Apri la conversazione per rispondere o chiedere chiarimenti.', 'Scrivere un messaggio non accetta la richiesta: usa l’azione di accettazione quando hai concordato l’appuntamento. Puoi preparare risposte riutilizzabili nelle impostazioni.'],
     links: [{ label: 'Apri Prenotazioni', to: '/pro/bookings' }, { label: 'Impostazioni e risposte', to: '/pro/settings' }] },
@@ -52,7 +52,7 @@ const professional: HelpArticle[] = [
     links: [{ label: 'Pacchetti', to: '/pro/passes' }, { label: 'Abbonamenti', to: '/pro/subscriptions' }] },
   { id: 'pro-team', title: 'Collaboro con altri istruttori', keywords: 'centro team collaboratori agenda assegnata permesso turni',
     paragraphs: ['Il centro può collegare gli account personali dei propri istruttori e assegnare le lezioni. Ogni persona accede con il proprio account, senza condividere password.', 'L’agenda assegnata e le azioni disponibili dipendono dai permessi concessi dal centro. Il collegamento non dà accesso generale ai suoi clienti o archivi.'],
-    links: [{ label: 'Team del centro', to: '/pro/team' }, { label: 'Le mie collaborazioni', to: '/account/centres' }] },
+    links: [{ label: 'Team del centro', to: '/pro/team' }, { label: 'Collaborazioni con i centri', to: '/account/centres' }] },
 ];
 const contacts: HelpArticle = {
   id: 'contacts', title: 'Email, telefono e verifiche dell’account', keywords: 'recapiti codice conferma modifica numero sms',

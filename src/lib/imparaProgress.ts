@@ -10,10 +10,10 @@ export type LabResult = TimingResult | ShapingResult | RexResult;
 export type ActivityDraft = { fields: string[]; checks: boolean[]; done: boolean; lab?: LabResult };
 export type QuizAttempt = { answers: number[]; date: string };
 export type LearningProgress = {
-  version: 3; studied: string[]; activities: Record<string, ActivityDraft>;
+  version: 3; studied: string[]; readingNotes: Record<string, string>; activities: Record<string, ActivityDraft>;
   quizzes: Record<string, QuizAttempt[]>; resume: string; migrated: boolean;
 };
-export const emptyProgress = (): LearningProgress => ({ version: 3, studied: [], activities: {}, quizzes: {}, resume: '', migrated: false });
+export const emptyProgress = (): LearningProgress => ({ version: 3, studied: [], readingNotes: {}, activities: {}, quizzes: {}, resume: '', migrated: false });
 export const learningKey = (slug: string, id: string) => `${slug}:${id}`;
 const record = (x: unknown): Record<string, unknown> => x && typeof x === 'object' && !Array.isArray(x) ? x as Record<string, unknown> : {};
 export function normalizeProgress(value: unknown): LearningProgress {
@@ -24,6 +24,11 @@ export function normalizeProgress(value: unknown): LearningProgress {
   result.migrated = raw.migrated === true || raw.version !== 3 && result.studied.length > 0;
   // Old self-declared activity/verified flags are not equivalent to the new exercises.
   if (raw.version !== 3) return result;
+  const readingNotes = record(raw.readingNotes);
+  for (const key of knownReadings) {
+    const note = readingNotes[key];
+    if (typeof note === 'string' && note.length) result.readingNotes[key] = note.slice(0, 3000);
+  }
   for (const lesson of STAGE_1_LESSONS) {
     for (const activity of lesson.activities) {
       const key = learningKey(lesson.slug, activity.id);
@@ -110,6 +115,10 @@ export function writeProgress(progress: LearningProgress) {
 export function notebookText(p: LearningProgress): string {
   return ['PortaleCinofilo · Il mio quaderno', 'Appunti personali e autoverifiche. Non è un attestato o una valutazione professionale.', '',
     ...STAGE_1_LESSONS.flatMap(l => [l.title, `Stato: ${lessonStatus(l,p).complete ? 'Completata' : 'Da completare'}`,
+      ...l.sublessons.flatMap(sub => {
+        const note = p.readingNotes?.[learningKey(l.slug, sub.id)];
+        return note?.trim() ? [sub.title, sub.tryThis, note] : [];
+      }),
       ...l.activities.flatMap(a => { const draft = p.activities[learningKey(l.slug,a.id)]; return [a.title,
         ...(a.fields || []).map((label,i) => `${label}\n${draft?.fields[i] || '(non compilato)'}`),
         ...(draft?.lab ? ['exercise' in draft.lab ? draft.lab.exercise === REX_VERSION ? `Rex e il Clicker: ${draft.lab.completed.length}/4 fasi completate; click corretti nella fase attuale: ${draft.lab.hits}` : `Shaping: ${draft.lab.completed.length}/${SHAPING_STEPS.length} approssimazioni completate` : `Timing: ${draft.lab.hits}/${draft.lab.total}; click extra: ${draft.lab.extras}`] : [])]; }), ''])].join('\n\n');

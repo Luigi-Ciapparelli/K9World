@@ -1,3 +1,5 @@
+import { isBookableService } from '../../lib/serviceCategories';
+import { SavedProfilePreview } from '../../components/StudioOrientation';
 import '../../profile-guide.css';
 import { ProfileImageEditor } from '../../components/ProfileImageEditor';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -732,7 +734,8 @@ export function ProSettings() {
   const confirmedLabel = setupSteps.find(item => item.id === confirmedStep)?.short;
   return <ProLayout active="settings"><div className="pg-shell pg-settings">
     {confirmedLabel && <p role="status" className="pg-saved-step"><Check size={18} aria-hidden="true" /> Modifiche salvate: {confirmedLabel}.</p>}
-    {!step ? <ProSetupOverview name={savedState.name} pro={profileExists ? savedState.pro : null} services={services} onOpen={openStep} /> : <>
+    {!step ? <ProSetupOverview name={savedState.name} pro={profileExists ? savedState.pro : null} services={services} onOpen={openStep} preview={<div className="pg-setup-preview"><SavedProfilePreview name={savedState.pro.listing_type==='individual'?savedState.name:(savedState.pro.business_name||savedState.name)} bio={savedState.pro.bio||''} area={savedState.pro.zone_text||''} cover={savedState.pro.cover_photo_url||null} avatar={profile?.avatar_url||null} services={services.filter(s=>s.active && isBookableService(s.service_type))}/>
+      {savedState.pro.professional_type==='trainer' && <p>Per pubblicare servizi di addestramento serve una qualifica verificata. <button type="button" onClick={()=>openStep('credentials')}>Apri attestati e verifiche</button>.</p>}</div>} /> : <>
       <button className="pg-back" disabled={navigationLocked} onClick={() => openStep()}><ArrowLeft size={16} /> Il tuo percorso</button>
       <div className="pg-editor-layout">
         <nav className="pg-step-nav" aria-label="Passaggi del profilo">

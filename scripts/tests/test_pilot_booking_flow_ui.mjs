@@ -139,10 +139,10 @@ try {
   await owner.context.close();await pro.context.close();
 
   const signup=await setup();await signup.page.goto(base+profilePath);await signup.page.getByRole('button',{name:'Richiedi prenotazione',exact:true}).click();
-  await signup.page.getByRole('button',{name:'Registrati',exact:true}).last().click();await signup.page.getByRole('heading',{name:'Crea il tuo account',exact:true}).waitFor();
+  await signup.page.getByRole('link',{name:'Registrati',exact:true}).last().click();await signup.page.getByRole('heading',{name:'Crea il tuo account',exact:true}).waitFor();
   assert.equal(new URLSearchParams(signup.page.url().split('?')[1]).get('next'),profilePath+'?booking=1');
   await signup.page.getByLabel('Nome e cognome',{exact:true}).fill('Proprietario di prova');await signup.page.getByLabel('Email',{exact:true}).fill('owner@example.invalid');await signup.page.getByLabel('Telefono',{exact:true}).fill('+390000000000');await signup.page.getByLabel('Password',{exact:true}).fill('Synthetic-only-password');
-  await signup.page.getByRole('button',{name:'Continua: il tuo cane',exact:true}).click();await signup.page.getByLabel('Nome del cane',{exact:true}).fill('Cane di prova');await signup.page.getByPlaceholder('Razza, es. Rottweiler').fill('meticcio');await signup.page.getByRole('button',{name:/Meticcio \/ altra razza/}).click();
+  await signup.page.getByRole('button',{name:'Continua: il tuo cane',exact:true}).click();await signup.page.getByLabel('Nome del cane',{exact:true}).fill('Cane di prova');await signup.page.getByPlaceholder('Razza, es. Rottweiler').fill('meticcio');await signup.page.getByRole('option',{name:/Meticcio \/ altra razza/}).click();
   const terms=signup.page.getByRole('checkbox',{name:'Accetto i Termini di utilizzo.',exact:true});
   assert.equal(await terms.isChecked(),false,'Terms must not be preselected');
   await terms.check();

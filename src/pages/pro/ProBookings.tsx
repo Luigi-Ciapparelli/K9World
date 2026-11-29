@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Search as SearchIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/AuthContext';
+import { useStudioAgenda } from '../../components/StudioAgendaContext';
 import { ProLayout } from './ProLayout';
 import { StatusBadge } from '../owner/OwnerDashboard';
 import { acceptanceError, romeDay } from '../../lib/professionalCalendar';
@@ -26,6 +27,20 @@ const statuses = [
   ['completed', 'Completata'], ['cancelled', 'Annullata'], ['declined', 'Rifiutata'],
 ] as const;
 const pageSize = 20;
+
+function FirstRequests({ userId }: { userId?: string }) {
+  const {step} = useStudioAgenda();
+  return <section className="pc-card p-6" aria-label="Prime richieste">
+    <h2 className="text-lg font-semibold">Nessuna richiesta ricevuta</h2>
+    {step && step.kind !== 'ready' ? <>
+      <p className="mt-2">{step.note}</p>
+      <RouteLink className="pc-btn pc-btn-secondary mt-3" to={step.to}>{step.label}</RouteLink>
+    </> : <>
+      <p className="mt-2">Le prenotazioni e le conversazioni appariranno qui quando un cliente ti contatterà.</p>
+      {userId && step?.kind === 'ready' && <RouteLink className="pc-btn pc-btn-secondary mt-3" to={'/p/'+userId}>Vedi il tuo profilo pubblico</RouteLink>}
+    </>}
+  </section>;
+}
 
 export function ProBookings() {
   const { user } = useAuth();
@@ -146,7 +161,10 @@ export function ProBookings() {
         <section aria-label="Elenco prenotazioni" aria-busy={loading} className="space-y-4">
           {loading ? <p role="status" className="pc-card p-6">Caricamento…</p> : loadError ? (
             <div role="alert" className="pc-card p-6"><p>Non è stato possibile caricare le prenotazioni.</p><button type="button" onClick={reload} className="mt-3 font-bold underline">Riprova</button></div>
-          ) : bookings.length === 0 ? <p className="pc-card p-6 text-[var(--pc-muted-600)]">{filter !== 'all' || search ? 'Nessuna prenotazione corrisponde ai filtri selezionati.' : 'Nessuna richiesta ricevuta. Le prenotazioni e le conversazioni appariranno qui.'}</p> : bookings.map((booking) => (
+          ) : bookings.length === 0 ? (filter !== 'all' || search ? <div className="pc-card p-6">
+              <p>Nessuna prenotazione corrisponde ai filtri selezionati.</p>
+              <button type="button" className="pc-btn pc-btn-secondary mt-3" onClick={() => {setQ(''); setSearch(''); setFilter('all'); setPage(0);}}>Mostra tutte le richieste</button>
+            </div> : <FirstRequests userId={userId} />) : bookings.map((booking) => (
             <article key={booking.id} className="pc-card p-5">
               <div className="flex flex-wrap justify-between gap-3">
                 <div>

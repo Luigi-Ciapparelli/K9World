@@ -35,7 +35,7 @@ try{for(const role of ['visitor','owner','professional','admin'])for(const width
   await dialog.locator('summary').filter({hasText:'Come richiedo un appuntamento'}).click();assert.equal(await dialog.getByRole('link',{name:'Le mie prenotazioni'}).getAttribute('href'),'/#/owner/bookings');
   assert.equal(await dialog.locator('a[href*="/pro/"]').count(),0);
  }else if(role==='visitor'){
-  await dialog.locator('summary').filter({hasText:'Quando serve un account'}).click();assert.equal(await dialog.getByRole('link',{name:'Crea un account'}).getAttribute('href'),'/#/signup');
+  await dialog.locator('summary').filter({hasText:'Quando serve un account'}).click();assert.equal(await dialog.getByRole('link',{name:'Crea un account'}).getAttribute('href'),'/signup');
   assert.equal(await dialog.locator('a[href*="/pro/"],a[href*="/owner/"],a[href*="/account/"]').count(),0);
  }else assert.equal(await dialog.locator('a[href*="/pro/"],a[href*="/owner/"]').count(),0);
  if(process.env.PC_SCREENSHOTS){await mkdir(process.env.PC_SCREENSHOTS,{recursive:true});await page.screenshot({path:process.env.PC_SCREENSHOTS+'/help-'+role+'-'+width+'.png'});}

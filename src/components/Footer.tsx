@@ -1,5 +1,4 @@
 import { Mail, ShieldCheck } from 'lucide-react';
-import { useRouter } from '../lib/RouterContext';
 import { RouteLink } from './RouteLink';
 
 const CONTACT_EMAIL = 'info@portalecinofilo.com';
@@ -10,24 +9,21 @@ export function AccountLegalLinks() {
       <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-3">
         <a href="/privacy#richieste-privacy" className="underline underline-offset-4">Privacy e diritti sui dati</a>
         <RouteLink to="/cookies" className="underline underline-offset-4">Cookie e dati locali</RouteLink>
-        <RouteLink to="/terms" className="underline underline-offset-4">Termini utenti</RouteLink>
-        <RouteLink to="/professional-terms" className="underline underline-offset-4">Termini professionisti</RouteLink>
+        <RouteLink to="/terms" className="underline underline-offset-4">Termini di utilizzo</RouteLink>
+        <RouteLink to="/professional-terms" className="underline underline-offset-4">Termini per i professionisti</RouteLink>
       </div>
     </footer>
   );
 }
 
 export function Footer() {
-  const { navigate } = useRouter();
 
   return (
     <footer className="bg-[#18211C] text-[#D7DED8] border-t border-[#2E3932]">
       <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="grid md:grid-cols-[1.35fr_0.8fr_1.15fr] gap-8">
           <div>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
+            <RouteLink to="/"
               className="flex items-center gap-3 text-white"
             >
               <img
@@ -37,7 +33,7 @@ export function Footer() {
                 className="w-9 h-9 object-contain brightness-0 invert"
               />
               <span className="text-xl font-semibold tracking-tight">PortaleCinofilo</span>
-            </button>
+            </RouteLink>
 
             <p className="text-sm text-[#AAB4AD] mt-4 max-w-md">
               Conoscenza cinofila, professionisti verificabili e continuità tra persona, cane e professionista.
@@ -54,22 +50,25 @@ export function Footer() {
             <div className="space-y-2 text-sm">
               <RouteLink to="/search?type=trainer" className="block hover:text-white">Trova aiuto per il cane</RouteLink>
               <RouteLink to="/impara" className="block hover:text-white">Impara</RouteLink>
+              <RouteLink to="/impara/esercizi" className="block hover:text-white">Esercizi</RouteLink>
+              <RouteLink to="/razze" className="block hover:text-white">Esplora le razze</RouteLink>
+              <RouteLink to="/prima-del-cane" className="block hover:text-white">Test di scelta del cane</RouteLink>
+              <RouteLink to="/scegliere-allevatore" className="block hover:text-white">Guida agli allevatori</RouteLink>
               <RouteLink to="/sport" className="block hover:text-white">Sport cinofili</RouteLink>
               <RouteLink to="/esposizioni" className="block hover:text-white">Esposizioni</RouteLink>
               <RouteLink to="/become-pro" className="block hover:text-white">Gestionale per professionisti</RouteLink>
-              <button type="button" onClick={() => navigate('/ranking')} className="block hover:text-white">
-                Come funziona il ranking
-              </button>
+              <RouteLink to="/ranking" className="block hover:text-white">Come funziona il ranking</RouteLink>
             </div>
           </div>
 
           <div>
             <h3 className="text-white font-bold mb-3">Informazioni e regole</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-y-2 gap-x-4 text-sm">
-              <RouteLink to="/privacy" className="text-left hover:text-white">Privacy</RouteLink>
+              <RouteLink to="/chi-siamo" className="text-left hover:text-white">Chi siamo</RouteLink>
+              <RouteLink to="/privacy" className="text-left hover:text-white">Informativa privacy</RouteLink>
               <RouteLink to="/cookies" className="text-left hover:text-white">Cookie e dati locali</RouteLink>
-              <RouteLink to="/terms" className="text-left hover:text-white">Termini utenti</RouteLink>
-              <RouteLink to="/professional-terms" className="text-left hover:text-white">Termini professionisti</RouteLink>
+              <RouteLink to="/terms" className="text-left hover:text-white">Termini di utilizzo</RouteLink>
+              <RouteLink to="/professional-terms" className="text-left hover:text-white">Termini per i professionisti</RouteLink>
               <RouteLink to="/contact" className="text-left hover:text-white">Contatti</RouteLink>
               <a
                 href={`mailto:${CONTACT_EMAIL}?subject=Segnalazione%20PortaleCinofilo`}

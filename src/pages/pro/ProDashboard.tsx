@@ -1,3 +1,4 @@
+import { AgendaDemo } from '../../components/StudioOrientation';
 import { BookingDetails } from '../../components/BookingDetails';
 import { useBookingDetails } from '../../lib/useBookingDetails';
 import { bookingDateTime, bookingPrice, bookingTodayBounds, type BookingDetailsRow } from '../../lib/bookingDetails';
@@ -35,6 +36,7 @@ function DayAction() {
        {step.kind!=='ready' && <p role="status" className="pg-next-note">{step.kind==='waiting'&&<Clock3 size={16} aria-hidden="true" />}{step.note}</p>}
        <RouteLink className={step.kind==='waiting'?'pg-verification-link':'pg-agenda-cta'} to={step.to}>{step.kind==='ready'&&<CalendarPlus size={18} aria-hidden="true" />}{step.label}</RouteLink>
       </>}
+    {step && step.kind!=='ready' && <AgendaDemo/>}
     <RouteLink className="pg-day-link" to="/pro/calendar">Apri calendario</RouteLink>
   </div>;
 }
@@ -209,7 +211,7 @@ export function ProDashboard() {
           <QuickCard icon={<Bell className="w-5 h-5" />} label="Richieste e prenotazioni" description="Consulta dettagli e gestisci le richieste." onClick={() => navigate('/pro/bookings')} />
           <QuickCard icon={<Users className="w-5 h-5" />} label="Clienti e cani" description="Apri la gestione clienti e le informazioni disponibili." onClick={() => navigate('/pro/crm')} />
           <QuickCard icon={<Calendar className="w-5 h-5" />} label="Calendario e disponibilità" description="Impegni per servizio, colori e periodi di assenza." onClick={() => navigate('/pro/calendar')} />
-          <QuickCard icon={<Settings className="w-5 h-5" />} label="Profilo e servizi" description="Aggiorna presentazione e servizi offerti." onClick={() => navigate('/pro/settings')} />
+          <QuickCard icon={<Settings className="w-5 h-5" />} label="Profilo guidato" description="Aggiorna presentazione e servizi offerti." onClick={() => navigate('/pro/settings')} />
         </section>
 
       </div>

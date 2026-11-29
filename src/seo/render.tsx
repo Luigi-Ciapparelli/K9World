@@ -12,17 +12,19 @@ import { ImparaLessonPage } from '../pages/ImparaLessonPage';
 import { BeforeDogPage } from '../pages/BeforeDogPage';
 import { BreederGuidePage } from '../pages/BreederGuidePage';
 import { FciGroupPage } from '../pages/FciGroupPage';
+import { BreedIndexPage } from '../pages/BreedIndexPage';
 import { BreedPage } from '../pages/BreedPage';
 import { SearchPage } from '../pages/SearchPage';
 import { BecomeProPage } from '../pages/BecomeProPage';
-import { PrivacyPage, TermsPage, CookiePage, ProfessionalTermsPage, RankingPage, ContactPage } from '../pages/LegalPages';
+import { PrivacyPage, TermsPage, CookiePage, ProfessionalTermsPage, RankingPage, ContactPage, AboutPage } from '../pages/LegalPages';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import breeds from '../../public/data/fci-breeds.json';
-export { PUBLIC_PAGES, pageMetadata, SITE_URL, SOCIAL_IMAGE, structuredData } from './metadata';
+export { PUBLIC_PAGES, pageMetadata, SITE_URL, SOCIAL_IMAGE, socialCard, structuredData } from './metadata';
 
 /** Build-time only: guest, no session, no effects, no API/Storage request. */
 export function renderPublicPage(path: string) {
   const components: Record<string, ReactNode> = {
+    '/razze': <BreedIndexPage initialBreeds={breeds} />, '/chi-siamo': <AboutPage />,
     '/': <HomePage />, '/impara': <ImparaHomePage />, '/prima-del-cane': <BeforeDogPage />,
     '/scegliere-allevatore': <BreederGuidePage />, '/search': <SearchPage />, '/sport': <SearchPage sport />, '/esposizioni': <SearchPage exhibitions />,
     '/become-pro': <BecomeProPage />, '/contact': <ContactPage />, '/ranking': <RankingPage />,

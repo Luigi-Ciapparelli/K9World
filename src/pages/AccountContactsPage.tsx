@@ -8,7 +8,7 @@ export function AccountContactsPage() {
   const { navigate } = useRouter();
   return <main className="pc-owner"><div className="mx-auto max-w-2xl px-4 py-6 sm:py-9">
     <button className="mb-5 font-semibold text-emerald-800 underline" onClick={()=>navigate(profile?.role==='professional' ? '/pro' : profile?.role==='admin' ? '/admin' : '/owner')}>Torna alla tua area</button>
-    <h1 className="mb-3 text-3xl font-bold">Email e telefono</h1>
+    <h1 className="mb-3 text-3xl font-bold">Profilo e recapiti</h1>
     <AccountContacts key={user?.id}/>
     {profile?.role==='owner' && <section className="mt-6"><p className="pc-owner-eyebrow">Foto facoltativa</p><OwnerPortraitEditor key={user?.id}/></section>}
     {profile?.role === 'professional' && <button className="mb-5 text-emerald-800 underline" onClick={() => navigate('/pro/settings?step=appearance')}>Modifica foto e banner professionali</button>}

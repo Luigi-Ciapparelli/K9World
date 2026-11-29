@@ -42,6 +42,11 @@ try {
   assert.deepEqual(scoreMarkers([2,5],[1.8,5.2],350).offsets,[-200,200]);
   assert.equal(scoreMarkers([2,5],[0,2,5,6],350).extras,2);
   assert.equal(labPassed(scoreMarkers([],[],350)),false);
+  const readingKey = m.learningKey(lesson.slug, lesson.sublessons[0].id);
+  p = normalizeProgress({...p, readingNotes:{[readingKey]:'Passeggiata al parco', sconosciuto:'Altro'}});
+  assert.deepEqual(p.readingNotes, {[readingKey]:'Passeggiata al parco'});
+  assert.match(m.notebookText(p), /Passeggiata al parco/);
+  assert.deepEqual(normalizeProgress({...p, readingNotes:undefined}).readingNotes, {});
   const events=[]; const data=new Map();
   globalThis.window={localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},dispatchEvent:e=>events.push(e.type)};
   data.set(m.PROGRESS_KEY,'broken');assert.deepEqual(m.readProgress(),emptyProgress());assert.equal(m.storageAvailable(),true);

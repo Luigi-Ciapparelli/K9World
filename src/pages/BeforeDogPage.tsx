@@ -602,7 +602,7 @@ export function BeforeDogPage() {
 
   if (showResult) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <main className="pc-choice-result min-h-screen bg-stone-50">
         <div className="max-w-5xl mx-auto px-6 py-12 md:py-16">
           <button
             type="button"
@@ -720,7 +720,7 @@ export function BeforeDogPage() {
               </div>
             )}
 
-            <h2 className="text-xl font-bold text-stone-900 mt-8">Cosa pesa nella tua scelta</h2>
+            <details className="pc-choice-more"><summary>Cosa pesa nella tua scelta</summary>
             <div className="mt-4 space-y-3">
               {considerations.map((item) => (
                 <div key={item} className="flex gap-3 rounded-2xl bg-stone-50 border border-stone-100 p-4">
@@ -730,6 +730,7 @@ export function BeforeDogPage() {
               ))}
             </div>
 
+            </details>
             <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
               <p className="font-bold text-stone-900">Cosa non fa questo risultato</p>
               <p className="text-sm text-stone-700 mt-1 leading-relaxed">
@@ -739,7 +740,7 @@ export function BeforeDogPage() {
 
 
 
-            <div className="mt-8 rounded-3xl border border-sky-200 bg-sky-50/70 p-6 md:p-7">
+            <details className="pc-choice-more"><summary>Dati e fonti sulla scelta del cane</summary><div className="mt-4 rounded-3xl border border-sky-200 bg-sky-50/70 p-6 md:p-7">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-800">
                 Perché vale la pena scegliere con calma
               </p>
@@ -789,6 +790,7 @@ export function BeforeDogPage() {
                 per classificare una razza come “buona” o “cattiva”.
               </p>
             </div>
+            </details>
             <div id="fci-exploration" className="mt-10 border-t border-stone-200 pt-9 scroll-mt-24">
               <div className="max-w-3xl">
                 <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-700 mb-3">
@@ -860,7 +862,7 @@ export function BeforeDogPage() {
               </div>
 
               <div className="mt-9">
-                <h3 className="text-xl font-bold text-stone-900">Tutti i gruppi FCI</h3>
+                <details className="pc-choice-more"><summary>Tutti i gruppi FCI</summary>
                 <p className="text-sm text-stone-600 mt-1">
                   Dopo i suggerimenti iniziali, puoi comunque esplorare l’intera classificazione.
                 </p>
@@ -902,8 +904,7 @@ export function BeforeDogPage() {
                   </button>
                   ))}
                 </div>
-              </div>
-
+              </details></div>
               <div className="mt-7 rounded-2xl border border-stone-200 bg-stone-50 p-5">
                 <p className="font-bold text-stone-900">Quando una razza ti interessa davvero</p>
                 <p className="text-sm text-stone-700 mt-2 leading-relaxed">
@@ -932,7 +933,7 @@ export function BeforeDogPage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 

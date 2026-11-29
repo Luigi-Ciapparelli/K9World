@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { RouteLink } from '../components/RouteLink';
 import {
   Cookie,
   FileText,
@@ -16,7 +18,7 @@ const CONTACT_EMAIL = PRIVACY_CONTACT;
 export function PrivacyPage() {
   return (
     <LegalLayout
-      title="Privacy Policy"
+      title="Informativa privacy"
       subtitle="Come PortaleCinofilo tratta i dati personali."
       icon={<ShieldCheck className="w-7 h-7" />}
     >
@@ -288,12 +290,12 @@ export function PrivacyPage() {
 
 export function CookiePage() {
   const storageRows = [
-    ['Accesso all’account', 'Local storage · sb-<progetto>-auth-token e chiavi correlate del client Supabase', 'Sessione e rinnovo dell’accesso richiesto. Non è un cookie pubblicitario.', 'Fino all’uscita, alla rimozione di una sessione non più valida o alla cancellazione dal browser. La validità dell’accesso è controllata dal servizio di autenticazione.'],
+    ['Accesso all’account', 'Memoria locale · chiave di sessione sb-<progetto>-auth-token e relative chiavi di rinnovo', 'Sessione e rinnovo dell’accesso richiesto. Non è un cookie pubblicitario.', 'Fino all’uscita, alla rimozione di una sessione non più valida o alla cancellazione dal browser. La validità dell’accesso è controllata dal servizio di autenticazione.'],
     ['Recupero password', 'Session storage · pc-password-recovery-v1', 'Riprende la schermata di recupero dopo un ricaricamento. Da solo non autorizza un cambio password.', 'Valido al massimo 30 minuti, o meno se scade prima la sessione; rimosso al termine del flusso. Il browser lo elimina alla chiusura della sessione della scheda.'],
     ['Aspetto del sito', 'Local storage · pawconnect-theme', 'Ricorda la scelta Chiaro, Scuro o Auto quando la imposti.', 'Senza scadenza automatica, fino alla modifica o alla cancellazione.'],
     ['Percorso Impara', 'Local storage · portalecinofilo-impara-v3; eventuale versione precedente pawconnect-impara-stage1-v2', 'Conserva nel browser appunti, letture, esercizi e quiz del percorso utilizzato. Non è sincronizzato con un account.', 'Senza scadenza automatica, fino all’azzeramento o alla cancellazione. Il comando qui sotto rimuove anche la versione precedente.'],
     ['Scelta del cane', 'Local storage · pawconnect-before-dog-v1', 'Ricorda le risposte quando compili il test. Il risultato viene calcolato sul dispositivo; le risposte non sono inviate al professionista dalla ricerca.', 'Senza scadenza automatica, fino a Ricomincia o alla cancellazione. Il comando qui sotto rimuove anche le bozze delle versioni precedenti.'],
-    ['Guida professionista', 'Local storage · pc-pro-explored-v1:<account>', 'Ricorda gli strumenti che hai segnato come esplorati, distinti per account.', 'Senza scadenza automatica, fino alla cancellazione.'],
+    ['Guida professionista', 'Memoria locale · prefisso pc-pro-explored-v1, seguito dall’identificativo dell’account', 'Ricorda gli strumenti che hai segnato come esplorati, distinti per account.', 'Senza scadenza automatica, fino alla cancellazione.'],
     ['Navigazione e modalità offline', 'Cache Storage · portalecinofilo-*; eventuali cache precedenti k9world-*', 'Il service worker conserva file pubblici del sito e la pagina offline. Non salva risposte delle API, messaggi o documenti privati.', 'Fino all’aggiornamento della cache, alla sua rimozione da parte del browser o alla cancellazione manuale. Le risorse possono essere scaricate nuovamente durante l’uso.'],
   ];
   return (
@@ -306,7 +308,7 @@ export function CookiePage() {
         <p className="mt-3"><a className="font-semibold underline" href="#gestisci-dati-locali">Gestisci i dati salvati su questo dispositivo</a></p>
       </Section>
       <Section title="2. Inventario e durata">
-        <p>I nomi riportati servono a riconoscere le voci nelle impostazioni del browser. Le preferenze non sono condivise automaticamente fra dispositivi o browser.</p>
+        <p>I nomi riportati servono a riconoscere le voci nelle impostazioni del browser. Alcune chiavi usano ancora i nomi storici pawconnect e k9world. L’asterisco indica un insieme di cache con lo stesso prefisso. Le preferenze non sono condivise automaticamente fra dispositivi o browser.</p>
         <div className="mt-4 overflow-x-auto" role="region" aria-label="Inventario dei dati locali" tabIndex={0}>
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <caption className="sr-only">Funzione, tecnologia, finalità e durata della memoria del browser</caption>
@@ -548,6 +550,10 @@ export function RankingPage() {
     >
       <VersionStamp />
 
+      <Section title="Come si legge un risultato">
+        <p><strong>Un esempio.</strong> Cerchi aiuto per il tuo cucciolo a Rimini. Due addestratori offrono il servizio nella zona: quando la distanza è disponibile, l’elenco iniziale mostra prima chi è più vicino. Una medaglia nella disciplina sportiva non fa salire l’altro profilo nella ricerca per il cucciolo.</p>
+        <dl className="pc-glossario"><dt>IGP</dt><dd>Disciplina sportiva che comprende piste, obbedienza e difesa.</dd><dt>Badge</dt><dd>Segno accanto a una specifica qualifica o a un risultato. Leggi cosa è stato controllato e quale fonte lo documenta.</dd><dt>Albo d’Oro PortaleCinofilo</dt><dd>Nei termini indica i riconoscimenti sportivi previsti dal portale. Non è un registro professionale ufficiale e non determina l’ordine dei risultati.</dd></dl>
+      </Section>
       <Section title="1. Obiettivo">
         <p>
           Il ranking prova a mostrare risultati pertinenti alla ricerca dell'utente senza trasformare
@@ -569,7 +575,7 @@ export function RankingPage() {
         <p>Indicando una zona si vedono i professionisti che la coprono. Per cercare anche altrove si può cambiare o cancellare la città. Non vengono aggiunti automaticamente risultati fuori zona in base ai titoli sportivi. Le distanze pubbliche sono approssimate per proteggere la posizione esatta del professionista.</p>
       </Section>
 
-      <Section title="5. Nessun pay-to-rank">
+      <Section title="5. La posizione non è in vendita">
         <p className="font-semibold">
           Pagare PortaleCinofilo non permette di comprare merito, verifiche o una posizione migliore
           nel ranking meritocratico.
@@ -591,58 +597,36 @@ export function RankingPage() {
   );
 }
 
+export function AboutPage() {
+  return <LegalLayout title="Chi siamo" subtitle="Per conoscere il cane e trovare chi può aiutarti nella vita di tutti i giorni." icon={<ShieldCheck aria-hidden className="w-7 h-7"/>}>
+    <Section title="Un progetto di Luigi Ciapparelli"><p>Quando ho iniziato a lavorare con il mio cane, la domanda più difficile era semplice: da dove comincio? Ho creato PortaleCinofilo per dare alle famiglie un punto di partenza, anche prima di scegliere un cane.</p></Section>
+    <Section title="Dalla lettura al campo"><p>Puoi <RouteLink to="/impara">leggere una lezione gratuita</RouteLink>, provare un esercizio e <RouteLink to="/search?type=trainer">cercare chi lavora nella tua zona</RouteLink>. Per i professionisti c’è uno Studio dove organizzare appuntamenti e seguire il lavoro a casa. La rete sta prendendo forma a partire dalla Romagna.</p></Section>
+    <Section title="Chi entra nella ricerca"><p>Creare un account non pubblica un’attività. Prima della pubblicazione il portale esamina la candidatura. Un servizio dichiarato, un attestato in verifica e una qualifica verificata sono informazioni diverse. La verifica riguarda il dato indicato: non è una garanzia sul risultato della lezione.</p><p className="mt-3"><RouteLink to="/ranking">Come leggere verifiche e risultati</RouteLink></p></Section>
+    <Section title="Parliamone"><p>Per una domanda sul progetto o per segnalare un’informazione da correggere puoi <RouteLink to="/contact">contattare Luigi</RouteLink>. Per i dati personali trovi il titolare e i canali dedicati nell’<RouteLink to="/privacy">informativa privacy</RouteLink>.</p></Section>
+  </LegalLayout>;
+}
+
+function ContactComposer() {
+  const topics=['Informazioni sul portale','Candidatura professionista','Aiuto con l’account','Segnala un problema','Privacy e dati'];
+  const [topic,setTopic]=useState(topics[0]),[message,setMessage]=useState('');
+  const url='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('PortaleCinofilo · '+topic)+(message.trim()?'&body='+encodeURIComponent(message.trim()):'');
+  return <section className="pc-contatti" aria-labelledby="scrivi-titolo"><div><h2 id="scrivi-titolo">Scrivi a PortaleCinofilo</h2><p>Scegli l’argomento e prepara il messaggio. Si aprirà la tua app di posta: potrai rileggerlo e inviarlo da lì.</p></div>
+    <label htmlFor="contatto-tema">Di cosa hai bisogno?</label><select id="contatto-tema" value={topic} onChange={e=>setTopic(e.target.value)}>{topics.map(t=><option key={t}>{t}</option>)}</select>
+    <label htmlFor="contatto-testo">Il tuo messaggio <small>(facoltativo)</small></label><textarea id="contatto-testo" rows={3} maxLength={900} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Come possiamo aiutarti?"/>
+    <a className="pc-contact-send" href={url}>Apri la tua email</a>
+  </section>;
+}
+
 export function ContactPage() {
-  return (
-    <LegalLayout
-      title="Contatti"
-      subtitle="Informazioni, iscrizioni, assistenza e segnalazioni."
-      icon={<Mail className="w-7 h-7" />}
-    >
-      <div className="grid md:grid-cols-2 gap-5">
-        <InfoCard title="Email">
-          <p className="text-[#3F4943]">{CONTACT_EMAIL}</p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex mt-4 px-4 py-2 rounded-full bg-[#163D2A] text-white font-semibold hover:bg-[#235B40]"
-          >
-            Scrivi email
-          </a>
-        </InfoCard>
-
-        {/* portal-public-phone-3534077841 */}
-        <InfoCard title="Telefono">
-          <p className="text-[#3F4943]">+39 353 407 7841</p>
-          <a
-            href="tel:+393534077841"
-            className="inline-flex mt-4 px-4 py-2 rounded-full bg-[#163D2A] text-white font-semibold hover:bg-[#235B40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#163D2A]"
-          >
-            Chiama PortaleCinofilo
-          </a>
-        </InfoCard>
-
-        <InfoCard title="Primi passi">
-          <p className="text-[#3F4943]">
-            Stiamo costruendo la rete dei professionisti, a partire dalla Romagna.
-            Scrivici per ricevere aiuto nella creazione del tuo profilo o nel primo utilizzo.
-          </p>
-        </InfoCard>
-
-        <InfoCard title="Per professionisti">
-          <p className="text-[#3F4943]">
-            Educatori, addestratori e altri professionisti possono candidarsi dalla pagina
-            “Diventa professionista”.
-          </p>
-        </InfoCard>
-
-        <InfoCard title="Segnalazioni e contestazioni">
-          <p className="text-[#3F4943]">
-            Puoi segnalare contenuti, problemi, verifiche contestate o comportamenti non conformi
-            scrivendo all'indirizzo indicato e descrivendo il profilo o la richiesta interessata.
-          </p>
-        </InfoCard>
-      </div>
-    </LegalLayout>
-  );
+  return <LegalLayout title="Contatti" subtitle="Domande sul progetto, aiuto con il profilo e segnalazioni." icon={<Mail className="w-7 h-7" />}>
+    <div className="pc-contact-grid"><ContactComposer/><div>
+      <InfoCard title="Contatti diretti"><p>Puoi usare anche il tuo programma di posta o telefonare.</p>
+      <a className="pc-direct-contact" href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a>
+      <a className="pc-direct-contact" href="tel:+393534077841">+39 353 407 7841</a></InfoCard>
+      <InfoCard title="Per la tua attività"><p>Scopri come <RouteLink to="/become-pro">usare il gestionale per professionisti</RouteLink> o <RouteLink to="/signup?role=professional">iscrivere la tua attività</RouteLink>.</p></InfoCard>
+      <InfoCard title="Privacy e segnalazioni"><p>Per chiedere una rettifica o esercitare i tuoi diritti, consulta la <a href="/privacy#richieste-privacy">guida alle richieste privacy</a>.</p></InfoCard>
+    </div></div>
+  </LegalLayout>;
 }
 
 function LegalLayout({
@@ -657,9 +641,9 @@ function LegalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[#F5F1E7]">
+    <main className="pc-info-page min-h-screen bg-[#F5F1E7]">
       <section className="bg-[#18211C] text-white">
-        <div className="max-w-5xl mx-auto px-6 py-16">
+        <div className="pc-info-intro max-w-5xl mx-auto px-6 py-10">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#235B40]/30 text-[#E4EEE7] border border-[#E4EEE7]/15 mb-6">
             {icon}
           </div>

@@ -10,6 +10,9 @@ on:
       - 'src/App.tsx'
       - 'src/seo/**'
       - 'scripts/build_seo.mjs'
+      - 'api/**'
+      - 'server/**'
+      - 'vercel.json'
       - 'scripts/tests/test_home_portal.mjs'
       - 'public/media/home/**'
 permissions:
@@ -31,7 +34,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: npm ci
-      - run: npm run typecheck && npm run build && node scripts/tests/test_seo_build.mjs
+      - run: npm run typecheck && npm run build && node scripts/tests/test_seo_build.mjs && node scripts/tests/test_public_directory.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: node scripts/tests/test_home_portal.mjs
         env:

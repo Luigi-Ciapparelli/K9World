@@ -60,6 +60,13 @@ try {
     await p.getByRole('button',{name:'Giorno successivo'}).click();await day.getByText('Nessun impegno per questo giorno e questi filtri.').waitFor();
     await p.getByRole('button',{name:'Oggi',exact:true}).click();await day.getByRole('heading',{name:client.full_name,exact:true}).waitFor();
     const shortcuts=p.getByRole('navigation',{name:'Strumenti del calendario'});const absence=shortcuts.getByRole('button',{name:'Indisponibilità'});await absence.focus();await p.keyboard.press('Enter');assert.equal(await p.locator(':focus').getAttribute('id'),'pc-calendar-absence');
+    const pause=p.getByRole('button',{name:'Sospendi nuove richieste'});
+    await pause.press('Enter');
+    const confirm=p.getByRole('dialog',{name:'Sospendere le nuove richieste?'});
+    await confirm.getByRole('button',{name:'Annulla'}).waitFor();
+    await p.keyboard.press('Escape');
+    await confirm.waitFor({state:'hidden'});
+    assert.ok(await pause.evaluate(el=>el===document.activeElement));
     await p.getByLabel('Primo giorno').focus();assert.ok(await p.getByLabel('Primo giorno').evaluate(el=>el===document.activeElement));
   }
   await visit('/pro/crm');const card=p.getByRole('button',{name:'Apri scheda di Famiglia Tiglio'});await card.waitFor();await shot('rubrica');await card.focus();await p.keyboard.press('Enter');await p.getByRole('dialog').waitFor();await p.keyboard.press('Escape');

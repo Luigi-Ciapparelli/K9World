@@ -23,8 +23,8 @@ html.dark .pc-brand img { filter: brightness(0) invert(.95); }
 .pc-pro-link:hover, .pc-account-link:hover, .pc-login-link:hover { background: var(--entry-soft); }
 .pc-account-link { max-width: 185px; }
 .pc-account-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pc-register-link { background: #214c33; color: #fff; border: 1px solid #214c33; padding-inline: 17px; }
-.pc-register-link:hover { background: #316b48; }
+.pc-register-link { background:var(--pc-action-bg);color:var(--pc-action-ink);border:1px solid var(--pc-action-bg); padding-inline: 17px; }
+.pc-register-link:hover {background:var(--pc-action-hover);}
 .pc-icon-button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; }
 .pc-icon-button:hover { background: var(--entry-soft); }
 .pc-primary-nav { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; padding-bottom: 13px; }

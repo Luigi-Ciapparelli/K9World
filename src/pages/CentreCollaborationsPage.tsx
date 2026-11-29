@@ -1,3 +1,7 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { calendarTime, calendarTimeZone, romeDay, shiftMonth } from '../lib/professionalCalendar';
+import { lessonTimeOptions } from '../lib/lessonTime';
+import { RouteLink } from '../components/RouteLink';
 import { ProLayout } from './pro/ProLayout';
 import { InstructorShifts } from '../components/InstructorShifts';
 import { CentreLessonNotes, CentreNoteAuthorArchive } from '../components/CentreLessonNotes';
@@ -12,19 +16,19 @@ import {type CentreLesson,type CentreMembership,membershipError,membershipLabels
 export function CentreCollaborationsPage(){
  const {user,profile}=useAuth();
  if(!user)return null;
- const content=<Collaborations key={user.id}/>;
+ const content=<Collaborations key={user.id} inStudio={profile?.role === 'professional'}/>;
  return profile?.role==='professional' ? <ProLayout active="collaborations">{content}</ProLayout> : <main>{content}</main>;
 }
-function Collaborations(){
+function Collaborations({inStudio}:{inStudio:boolean}){
  const {navigate}=useRouter();const {rows,loading,error,reload}=useCentreMemberships();
  const [code,setCode]=useState<{code:string;expires_at:string}|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
- const [month,setMonth]=useState(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1);});
+ const [month,setMonth]=useState(()=>romeDay().slice(0,7));
  const [agenda,setAgenda]=useState<{items:CentreLesson[];truncated:boolean}|null>(null),[agendaError,setAgendaError]=useState(''),[agendaLoading,setAgendaLoading]=useState(true);
  const alive=useRef(true),lock=useRef(false),generation=useRef(0);
  useEffect(()=>{alive.current=true;const requests=generation;return()=>{alive.current=false;requests.current++;};},[]);
  const loadAgenda=useCallback(async()=>{
   const request=++generation.current;setAgendaLoading(true);setAgendaError('');
-  try{const {data,error}=await supabase.rpc('get_my_centre_lessons',{p_from:month.toISOString(),p_until:new Date(month.getFullYear(),month.getMonth()+1,1).toISOString()});
+  try{const {data,error}=await supabase.rpc('get_my_centre_lessons',{p_from:lessonTimeOptions(month+'-01T00:00')[0],p_until:lessonTimeOptions(shiftMonth(month,1)+'-01T00:00')[0]});
    if(error||!Array.isArray(data?.items))throw error||new Error('Incomplete agenda');
    if(alive.current&&generation.current===request)setAgenda(data);
   }catch{if(alive.current&&generation.current===request){setAgenda(null);setAgendaError('Agenda non caricata. Riprova.');}}
@@ -51,17 +55,16 @@ function Collaborations(){
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  const memberships=rows.filter(r=>!r.is_centre);
- const day=(value:string)=>new Date(value).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
- const hour=(value:string)=>new Date(value).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+ const day=(value:string)=>new Date(value).toLocaleDateString('it-IT',{timeZone:calendarTimeZone,weekday:'long',day:'numeric',month:'long'});
  const connected=memberships.some(row=>row.status==='active' && row.instructor_active);
  const assignedAgenda=(
-  <section className="mt-8" aria-labelledby="assigned-agenda-heading"><h2 id="assigned-agenda-heading" className="text-2xl font-semibold">La tua agenda nei centri</h2><p className="mt-2 text-sm">Orari nel fuso del dispositivo. Per modificare data, orario o assegnazione, contatta il centro. Se autorizzato, puoi confermare una lezione svolta dopo l’orario di fine.</p>
-   <div className="my-5 flex flex-wrap items-center justify-between gap-3"><button aria-label="Mese precedente" className="pc-btn pc-btn-secondary" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}>←</button><strong>{month.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</strong><button aria-label="Mese successivo" className="pc-btn pc-btn-secondary" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}>→</button></div>
-   {agendaLoading&&!agenda?<p role="status">Caricamento agenda…</p>:agendaError?<p role="alert">{agendaError} <button className="underline" onClick={()=>void loadAgenda()}>Riprova agenda</button></p>:agenda?.items.length?<div className="space-y-3">{agenda.items.map(lesson=><article key={lesson.id} className="pc-card p-5"><p className="text-sm font-semibold text-[var(--pc-forest-700)]">{day(lesson.start_at)} · {hour(lesson.start_at)}–{hour(lesson.end_at)}</p><h3 className="mt-2 text-lg font-semibold">{lesson.service_name}</h3><p className="mt-1 text-sm">{lesson.centre_name} · {lesson.status==='completed'?'Svolta':'Confermata'}</p><p className="mt-3">{lesson.client_name}{lesson.dog_names.length>0&&` · ${lesson.dog_names.join(', ')}`}</p>{lesson.completed_by&&<p className="mt-3 text-sm">Confermata come svolta da {lesson.completed_by}.</p>}{lesson.can_complete&&<button disabled={busy||agendaLoading} className="pc-btn pc-btn-primary mt-4" onClick={()=>void complete(lesson)}>Segna lezione svolta</button>}<div className="mt-4"><CentreLessonNotes lesson={lesson}/></div>{lesson.can_message&&lesson.membership_id&&lesson.membership_version&&lesson.assignment_version&&<div className="mt-4"><BookingConversation practiceLesson={lesson.status==='completed'} bookingId={lesson.id} assigned={{membershipId:lesson.membership_id,membershipVersion:lesson.membership_version,assignmentVersion:lesson.assignment_version}} summary={{booking_id:lesson.id,message_count:lesson.message_count||0,unread_count:lesson.unread_count||0}}/></div>}</article>)}{agenda.truncated&&<p role="status">Mostrate le prime 300 lezioni del mese. Chiedi al centro il quadro completo.</p>}</div>:<p className="pc-card p-5">Nessuna lezione assegnata visibile in questo mese.</p>}
+  <section className="mt-8" aria-labelledby="assigned-agenda-heading"><h2 id="assigned-agenda-heading" className="text-2xl font-semibold">La tua agenda nei centri</h2><p className="mt-2 text-sm">Orari italiani. Per modificare data, orario o assegnazione, contatta il centro. Se autorizzato, puoi confermare una lezione svolta dopo l’orario di fine.</p>
+   <div className="my-5 flex flex-wrap items-center justify-between gap-3"><button aria-label="Mese precedente" className="pc-btn pc-btn-secondary" onClick={()=>setMonth(shiftMonth(month,-1))}><ChevronLeft size={18} aria-hidden /></button><strong>{new Date(month+'-01T12:00:00Z').toLocaleDateString('it-IT',{timeZone:calendarTimeZone,month:'long',year:'numeric'})}</strong><button aria-label="Mese successivo" className="pc-btn pc-btn-secondary" onClick={()=>setMonth(shiftMonth(month,1))}><ChevronRight size={18} aria-hidden /></button></div>
+   {agendaLoading&&!agenda?<p role="status">Caricamento agenda…</p>:agendaError?<p role="alert">{agendaError} <button className="underline" onClick={()=>void loadAgenda()}>Riprova agenda</button></p>:agenda?.items.length?<div className="space-y-3">{agenda.items.map(lesson=><article key={lesson.id} className="pc-card p-5"><p className="text-sm font-semibold text-[var(--pc-forest-700)]">{day(lesson.start_at)} · {calendarTime(lesson.start_at)}–{calendarTime(lesson.end_at)}</p><h3 className="mt-2 text-lg font-semibold">{lesson.service_name}</h3><p className="mt-1 text-sm">{lesson.centre_name} · {lesson.status==='completed'?'Svolta':'Confermata'}</p><p className="mt-3">{lesson.client_name}{lesson.dog_names.length>0&&` · ${lesson.dog_names.join(', ')}`}</p>{lesson.completed_by&&<p className="mt-3 text-sm">Confermata come svolta da {lesson.completed_by}.</p>}{lesson.can_complete&&<button disabled={busy||agendaLoading} className="pc-btn pc-btn-primary mt-4" onClick={()=>void complete(lesson)}>Segna lezione svolta</button>}<div className="mt-4"><CentreLessonNotes lesson={lesson}/></div>{lesson.can_message&&lesson.membership_id&&lesson.membership_version&&lesson.assignment_version&&<div className="mt-4"><BookingConversation practiceLesson={lesson.status==='completed'} bookingId={lesson.id} assigned={{membershipId:lesson.membership_id,membershipVersion:lesson.membership_version,assignmentVersion:lesson.assignment_version}} summary={{booking_id:lesson.id,message_count:lesson.message_count||0,unread_count:lesson.unread_count||0}}/></div>}</article>)}{agenda.truncated&&<p role="status">Mostrate le prime 300 lezioni del mese. Chiedi al centro il quadro completo.</p>}</div>:<p className="pc-card p-5">Nessuna lezione assegnata visibile in questo mese.</p>}
   </section>
  );
  return <section className="mx-auto max-w-4xl px-4 py-8 sm:px-8 text-[var(--pc-ink-950)]">
-  <button className="text-sm underline" onClick={()=>navigate('/account/contacts')}>Profilo e recapiti</button>
+  {!inStudio && <RouteLink className="pc-owner-link" to="/account/contacts">Profilo e recapiti</RouteLink>}
   <header className="mt-6"><p className="pc-kicker">Il tuo lavoro nei centri</p><h1 className="pc-display mt-2 text-3xl font-semibold">Collaborazioni con i centri</h1><p className="mt-3 text-[var(--pc-muted-600)]">Un account personale, le tue lezioni assegnate. Scegli tu quali collegamenti accettare e puoi interromperli in qualsiasi momento.</p></header>
   {notice&&<p role="status" className="pc-card mt-5 p-4">{notice}</p>}
   {connected && assignedAgenda}

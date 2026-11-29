@@ -12,6 +12,7 @@ import {
   Trophy,
   Info,
 } from 'lucide-react';
+import { hasDirectoryIntent, changeDirectoryQuery, readDirectoryFilters, EXPERIENCE_STEPS, PRICE_STEPS, queryCoordinates, type SearchSubject, type DirectorySort } from '../lib/discoveryCriteria';
 import { readTrainingFocus } from '../lib/trainerSpecializations';
 import { supabase } from '../lib/supabase';
 import { useRouter } from '../lib/RouterContext';
@@ -74,11 +75,6 @@ interface ServizioResult {
 
 
 
-type SubjectFilter = 'all' | 'professional' | 'facility';
-type SortMode = 'relevance' | 'distance' | 'experience' | 'price';
-
-const EXPERIENCE_STEPS = [0, 10, 20] as const;
-
 function getEntityKind(pro: ProResult): 'professional' | 'facility' {
   return pro.entity_kind === 'facility' ? 'facility' : 'professional';
 }
@@ -113,23 +109,23 @@ function initials(name: string): string {
 
 // ECOSYSTEM_PASS_V1
 export function SearchPage({ sport = false, exhibitions = false }: { sport?: boolean; exhibitions?: boolean }) {
-  const { path } = useRouter();
+  const { path, navigate } = useRouter();
   const cityInput = useRef<HTMLInputElement>(null);
   const changeZone = () => { const field=cityInput.current; if (field) {field.focus();field.select();field.scrollIntoView({block:'center'});} };
   const qs = new URLSearchParams(path.split('?')[1] || '');
-  const bounded = (key: string, fallback: number, low: number, high: number) => {
-    const raw = qs.get(key), value = Number(raw);
-    return raw !== null && Number.isFinite(value) && value >= low && value <= high ? value : fallback;
-  };
+  const filters = readDirectoryFilters(qs);
+  const searched = hasDirectoryIntent(qs, sport?'sport':exhibitions?'exhibitions':'daily');
+  const setChoices = (choices:Record<string,string|null>)=>navigate(changeDirectoryQuery(path,{...choices,cerca:'1'}));
+  const maxPrice=filters.price, subjectFilter=filters.subject, experienceStep=filters.experience;
+  const setSubjectFilter=(v:SearchSubject)=>setChoices({subject:v==='all'?null:v});
+  const setExperienceStep=(v:number)=>setChoices({experience_step:v?String(v):null});
+  const setMaxPrice=(v:number)=>setChoices({max_price:v>=200?null:String(v)});
+  const setSortMode=(v:DirectorySort)=>setChoices({sort:v});
   const [reloadKey, setReloadKey] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [pros, setPros] = useState<ProResult[]>([]);
   const [loading, setLoading] = useState(true);
-  const [maxPrice, setMaxPrice] = useState(() => bounded('max_price', 200, 10, 200));
   const [loadError, setLoadError] = useState('');
-  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>(() => ['professional', 'facility'].includes(qs.get('subject') || '') ? qs.get('subject') as SubjectFilter : 'all');
-  const [experienceStep, setExperienceStep] = useState(() => Math.round(bounded('experience_step', 0, 0, 2)));
-  const [sortMode, setSortMode] = useState<SortMode>(() => ['distance', 'experience', 'price'].includes(qs.get('sort') || '') ? qs.get('sort') as SortMode : 'relevance');
 
   const journey = readJourneyContext();
   const typeFilter = sport ? 'trainer' : qs.get('type') || (exhibitions ? 'groomer' : 'trainer');
@@ -149,14 +145,9 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
   );
 
   const selectedCoordinates = useMemo(() => {
-    if (latParam !== null && lngParam !== null) {
-      const lat = Number(latParam);
-      const lng = Number(lngParam);
-
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        return { lat, lng, explicit: true };
-      }
-    }
+    const q=new URLSearchParams();
+    if (latParam!==null && lngParam!==null){q.set('lat',latParam);q.set('lng',lngParam);}
+    const coords=queryCoordinates(q); if(coords)return {...coords,explicit:true};
 
     if (selectedCity) {
       return {
@@ -169,6 +160,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
     return null;
   }, [latParam, lngParam, selectedCity]);
 
+  const sortMode = filters.sort ?? (selectedCoordinates ? 'distance' : 'name');
   useEffect(() => {
     let cancelled = false;
     setLoading(true); setLoadError('');
@@ -239,8 +231,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
 
     return [...rows].sort((a, b) => {
       if (sortMode === 'distance') {
-        return (a.distance_km ?? Number.POSITIVE_INFINITY) -
-          (b.distance_km ?? Number.POSITIVE_INFINITY);
+        return ((a.distance_km ?? Infinity) - (b.distance_km ?? Infinity)) || (a.display_name||'').localeCompare(b.display_name||'', 'it');
       }
       if (sortMode === 'experience') {
         return (getExperienceYears(b) ?? -1) - (getExperienceYears(a) ?? -1);
@@ -249,7 +240,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
         return (a.starting_price ?? Number.POSITIVE_INFINITY) -
           (b.starting_price ?? Number.POSITIVE_INFINITY);
       }
-      return 0;
+      return (a.display_name||'').localeCompare(b.display_name||'', 'it');
     });
   }, [pros, subjectFilter, experienceStep, sortMode]);
 
@@ -279,12 +270,8 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
     if (key === 'price') setMaxPrice(200);
   };
 
-  const resetFilters = () => {
-    setSubjectFilter('all');
-    setExperienceStep(0);
-    setMaxPrice(200);
-    setSortMode('relevance');
-  };
+  const resetFilters = () => setChoices({subject:null,experience_step:null,max_price:null,sort:null});
+  const showFilters = activeFilterChips.length > 0 || (!loading && !loadError && pros.length > 0);
   const resultsLabel =
     filtered.length === 1
       ? subjectFilter === 'facility'
@@ -321,8 +308,8 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
         <SearchCard compact sport={sport} exhibitions={exhibitions} cityInputRef={cityInput} />
         {!sport && !exhibitions && <JourneyContextNotice context={journey} className="mt-4" />}
 
-        <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-4 md:gap-6 mt-4 md:mt-6">
-          <aside className="pc-card p-5 md:p-6 h-fit lg:sticky lg:top-24">
+        <div className={'grid gap-4 md:gap-6 mt-4 md:mt-6 '+(showFilters?'lg:grid-cols-[260px_minmax(0,1fr)]':'')}>
+          {showFilters && <aside className="pc-card p-5 md:p-6 h-fit lg:sticky lg:top-24">
             <button type="button" className="lg:hidden w-full min-h-[44px] flex items-center justify-between gap-3 font-semibold" aria-expanded={mobileFiltersOpen} aria-controls="optional-search-filters" onClick={() => setMobileFiltersOpen(value => !value)}>
               <span><SlidersHorizontal className="w-4 h-4 inline mr-2" />Filtri facoltativi{activeFilterChips.length ? ` (${activeFilterChips.length})` : ''}</span><span aria-hidden="true">{mobileFiltersOpen ? '−' : '+'}</span>
             </button>
@@ -430,17 +417,15 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
 
               <div className="pt-2">
                 <label htmlFor="search-max-price" className="text-sm font-semibold text-[var(--pc-ink-800)]">Prezzo massimo per servizio</label>
-                <input id="search-max-price" type="range" min="10" max="200" step="5" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[var(--pc-forest-700)] mt-3" />
-                <div className="flex justify-between gap-3 mt-1 text-xs text-[var(--pc-muted-600)]">
-                  <span>€10</span>
-                  <strong className="text-[var(--pc-ink-950)]">{maxPrice >= 200 ? 'Nessun limite' : `Fino a €${maxPrice}`}</strong>
-                  <span>€200+</span>
-                </div>
+                <select id="search-max-price" className="block mt-2 w-full rounded-xl border p-2" value={maxPrice} onChange={e=>setMaxPrice(Number(e.target.value))}>
+                  <option value={200}>Nessun limite</option>
+                  {Array.from(new Set<number>([...PRICE_STEPS,...(maxPrice<200?[maxPrice]:[])])).sort((a,b)=>a-b).map(n=><option key={n} value={n}>Fino a {n} €</option>)}
+                </select>
               </div>
 
             </details>
             </div>
-          </aside>
+          </aside>}
 
           <main>
             <div className="mb-6">
@@ -448,16 +433,16 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
                 <div>
 
                   <h2 className="pc-display text-3xl md:text-4xl font-semibold text-[var(--pc-ink-950)] mt-2">
-                    {loading || loadError || !filtered.length ? 'Risultati della ricerca' : `${resultsLabel} ${titleLocation}`}
+                    {(!searched && !filtered.length && !loadError) ? 'Da dove vuoi partire?' : loading || loadError || !filtered.length ? 'Risultati della ricerca' : `${resultsLabel} ${titleLocation}`}
                   </h2>
 
                 </div>
 
                 {!loading && !loadError && filtered.length > 1 && <label className="text-sm font-semibold text-[var(--pc-ink-800)]">
                   Ordina per
-                  <select value={sortMode} onChange={(e) => setSortMode(e.target.value as SortMode)} className="block mt-2 min-w-52 rounded-xl border border-[var(--pc-line)] bg-white px-3 py-2.5 text-sm text-[var(--pc-ink-950)]">
-                    <option value="relevance">Pertinenza</option>
-                    <option value="distance">Distanza</option>
+                  <select value={sortMode} onChange={(e) => setSortMode(e.target.value as DirectorySort)} className="block mt-2 min-w-52 rounded-xl border border-[var(--pc-line)] bg-white px-3 py-2.5 text-sm text-[var(--pc-ink-950)]">
+                    <option value="name">Nome (A–Z)</option>
+                    {selectedCoordinates && <option value="distance">Distanza</option>}
                     <option value="experience">Esperienza / attività</option>
                     <option value="price">Prezzo crescente</option>
                   </select>
@@ -486,12 +471,17 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               <div role="alert" className="bg-rose-50 rounded-2xl border border-rose-200 p-8 text-rose-700">
                 <p>{loadError}</p><button type="button" className="mt-3 font-semibold underline" onClick={() => setReloadKey(key => key + 1)}>Riprova</button>
               </div>
+            ) : !searched && filtered.length === 0 ? (
+              <section className="pc-card pc-no-results" aria-label="Inizia la ricerca">
+                <p>{sport?'Scegli una disciplina, poi indica dove ti alleni.':exhibitions?'Scegli un servizio per le esposizioni e scrivi il tuo comune.':'Scrivi il tuo comune e scegli se cerchi un addestratore o una pensione.'}</p>
+                <div><button type="button" onClick={changeZone} className="pc-btn pc-btn-secondary">Indica il comune</button><RouteLink to="/impara" className="underline">Esplora Impara</RouteLink></div>
+              </section>
             ) : filtered.length === 0 ? (
               <section className="pc-card pc-no-results" aria-label="Nessun risultato">
                 <h3>{activeFilterChips.length ? 'Nessun risultato con questi filtri' : 'Nessun risultato per questa ricerca'}</h3>
                 <p>{activeFilterChips.length ? 'Allarga la ricerca mantenendo il servizio e la zona, oppure prova un altro comune.' : 'Prova un altro comune o scegli un altro servizio o disciplina.'}</p>
                 <div><button type="button" onClick={changeZone} className="pc-btn pc-btn-primary">Cambia zona</button>
-                {activeFilterChips.length > 0 && <button type="button" className="pc-btn pc-btn-secondary" onClick={resetFilters}>Azzera filtri</button>}</div>
+                {activeFilterChips.length > 0 && <button type="button" className="pc-btn pc-btn-secondary" onClick={resetFilters}>Azzera filtri</button>}<RouteLink to="/impara" className="underline">Esplora Impara</RouteLink></div>
               </section>
             ) : (
               <div className="grid gap-4">
@@ -682,6 +672,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
             )}
           </main>
         </div>
+        <p className="mt-6 text-sm"><a className="underline" href="/professionisti-in">Sfoglia i professionisti per comune</a></p>
       </div>
     </div>
   );

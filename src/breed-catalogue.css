@@ -1,0 +1,13 @@
+.pc-breed-index,.pc-catalogue-page{--cat-bg:#f8f6ef;--cat-paper:#fffdf8;--cat-ink:#1d3527;--cat-muted:#4b6253;--cat-line:#c9d3c6;background:var(--cat-bg);color:var(--cat-ink)}
+.dark :is(.pc-breed-index,.pc-catalogue-page){--cat-bg:#15221a;--cat-paper:#213229;--cat-ink:#f1f4ed;--cat-muted:#cad7c7;--cat-line:#4a6050}
+.pc-breed-wrap{width:min(940px,calc(100% - 2rem));margin:auto;padding:1.6rem 0 3rem}
+.pc-breadcrumbs{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;color:var(--cat-muted,#526855);font-size:.9rem;margin:.25rem 0 1rem}.pc-breadcrumbs a,.pc-breed-route a{text-decoration:underline;text-underline-offset:.2rem}
+.pc-breed-index header>p:last-child{color:var(--cat-muted);max-width:57ch;line-height:1.65}
+.pc-breed-eyebrow{color:var(--cat-muted);font-size:.82rem;font-weight:650}
+.pc-breed-index h1,.pc-catalogue-page h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.045em;color:var(--cat-ink);font-size:clamp(2.2rem,4.6vw,4.1rem);line-height:1.05;margin:.4rem 0 1rem}
+.pc-breed-search{display:grid;gap:.4rem;margin:1.35rem 0 1rem;font-weight:650;max-width:40rem}.pc-breed-search input{background:var(--cat-paper);border:1px solid var(--cat-muted);border-radius:10px;padding:.75rem 1rem;min-height:44px;color:var(--cat-ink)}
+.pc-breed-index h2{font-size:1.55rem;margin-top:1.4rem}.pc-breed-groups,.pc-breed-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:.55rem;margin:1rem 0 1.5rem;list-style:none;padding:0}
+.pc-breed-index li a{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;min-height:60px;padding:.65rem 1rem;border:1px solid var(--cat-line);border-radius:9px;color:var(--cat-ink);background:var(--cat-paper);font-weight:620;line-height:1.4}
+.pc-breed-index small{display:block;color:var(--cat-muted);font-weight:450;font-size:.8rem}.pc-breed-index a:hover{text-decoration:underline}.pc-breed-index :focus-visible,.pc-breadcrumbs :focus-visible{outline:3px solid var(--pc-focus);outline-offset:2px}
+.pc-catalogue-page .pc-breadcrumbs{margin-bottom:1.2rem}.pc-catalogue-page>div>section:first-of-type{background:transparent;border:0;padding:0 0 1.4rem;box-shadow:none}
+.pc-catalogue-page>div>section:first-of-type>div.flex>div:first-child:has(>svg){display:none}

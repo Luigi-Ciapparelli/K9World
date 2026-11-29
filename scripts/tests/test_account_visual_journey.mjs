@@ -43,7 +43,7 @@ try {
   if(!before){const field=page.getByLabel('Nome e cognome del referente',{exact:true}),role=page.getByRole('button',{name:'Professionista',exact:true});
    assert.equal(await role.getAttribute('aria-pressed'),'true');const box=await field.boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=height,'First editable field in the first screen');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
-  await page.goto(base+'/become-pro');await page.getByRole('button',{name:'Crea il tuo profilo',exact:true}).first().waitFor();
+  await page.goto(base+'/become-pro');await page.getByRole(before?'button':'link',{name:'Crea il tuo profilo',exact:true}).first().waitFor();
   if(width===1440&&theme==='light')await capture(page,'professionisti-1440');
   if(!before){
    const demo=page.getByRole('region',{name:'Un giovedì al centro'});await demo.getByText(/Dati dimostrativi/).waitFor();assert.equal(await demo.getByRole('listitem').count(),3);await page.getByRole('link',{name:'Vedi prova e prezzi'}).click();

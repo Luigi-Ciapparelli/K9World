@@ -73,7 +73,7 @@ try {
   }
   const current=nav.getByRole('link',{name:'Profilo guidato'});
   assert.equal(await current.getAttribute('aria-current'),'page');
-  const item=nav.getByRole('link',{name:'Calendario',exact:true}), label=item.locator('.pg-rail-label');
+  const item=nav.getByRole('link',{name:'Calendario e disponibilità',exact:true}), label=item.locator('.pg-rail-label');
   assert.equal(await item.getAttribute('href'),'/#/pro/calendar');
   const bounds=await item.boundingBox();assert.ok(bounds.width>=44 && bounds.height>=44);
   if (width===1440) {
@@ -89,10 +89,10 @@ try {
   await page.getByRole('heading',{name:'Ricezione richieste attiva'}).waitFor();
   if(width===390) await menu.click();
   await page.locator('.pg-rail-link[aria-current=page]').filter({hasText:'Calendario'}).waitFor();
-  await nav.getByRole('link',{name:'Le mie collaborazioni'}).click();
+  await nav.getByRole('link',{name:'Collaborazioni con i centri'}).click();
   await page.waitForURL(/#\/account\/centres$/);
   if(width===390) await menu.click();
-  assert.equal(await nav.getByRole('link',{name:'Le mie collaborazioni'}).getAttribute('aria-current'),'page');
+  assert.equal(await nav.getByRole('link',{name:'Collaborazioni con i centri'}).getAttribute('aria-current'),'page');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await context.close();
  }
@@ -113,11 +113,11 @@ try {
  const savedStory=writes.filter(w=>w.name==='professionals').at(-1);assert.deepEqual(Object.keys(savedStory.body).sort(),['bio','updated_at']);assert.ok(!writes.some(w=>w.name==='booking_rules'));
  await page.getByRole('button',{name:'Aggiungi servizio',exact:true}).click();
  await page.getByLabel('Nome del servizio', {exact:true}).fill('Educazione individuale');
- assert.equal(await page.getByLabel('Prezzo per prenotazione (€)',{exact:true}).count(),0);
- await page.getByRole('button',{name:'Continua',exact:true}).click();
- await page.getByLabel('Prezzo per prenotazione (€)',{exact:true}).fill('35');
- await page.getByLabel('Durata occupata nel calendario (minuti)',{exact:true}).fill('60');
- await page.getByRole('button',{name:'Continua',exact:true}).click();
+ const editor=page.locator('.pc-service-editor');
+ await editor.getByLabel('Prezzo per prenotazione').fill('35');
+ await editor.getByLabel('Ore',{exact:true}).fill('1');
+ await editor.getByLabel('Minuti',{exact:true}).fill('0');
+ assert.equal(await editor.getByRole('button',{name:'Continua',exact:true}).count(),0);
  assert.ok(!writes.some(w=>w.name==='save_my_calendar_service'));
  if(OUT) await page.screenshot({path:OUT+'/PortaleCinofilo_servizio_guidato.png',fullPage:true,animations:'disabled'});
  t.fail();await page.getByRole('button',{name:'Salva servizio',exact:true}).click();await page.getByRole('alert').filter({hasText:'Salvataggio non confermato'}).waitFor();
@@ -126,7 +126,7 @@ try {
  await page.getByRole('button',{name:'Il tuo percorso',exact:true}).click();assert.equal(await page.locator('progress').getAttribute('value'),'4');
  await page.reload();await page.locator('progress').waitFor();assert.equal(await page.locator('progress').getAttribute('value'),'4');
  await page.getByRole('button',{name:/Racconta come lavori/}).click();await page.locator('main textarea').fill('Bozza non salvata');
- page.once('dialog',dialog=>dialog.dismiss());await page.getByRole('navigation',{name:'Navigazione professionista'}).getByRole('link',{name:'Calendario',exact:true}).click();
+ page.once('dialog',dialog=>dialog.dismiss());await page.getByRole('navigation',{name:'Navigazione professionista'}).getByRole('link',{name:'Calendario e disponibilità',exact:true}).click();
  assert.match(page.url(),/step=story/);assert.equal(await page.locator('main textarea').inputValue(),'Bozza non salvata');
  // Native hash links must respect the same unsaved draft guard.
  await Promise.all([page.waitForEvent('dialog').then(dialog=>dialog.dismiss()), page.evaluate(()=>{location.hash='/pro/calendar';})]);
@@ -180,6 +180,6 @@ try {
  }
  const unavailable=await setup();unavailable.failLoad();await unavailable.page.goto(base+'#/pro/settings');await unavailable.page.getByRole('alert').waitFor();assert.equal(await unavailable.page.locator('progress').count(),0);await unavailable.context.close();
  assert.deepEqual(errors,[]);
- console.log('OK: dati persistiti e progressi reali, salvataggio per sezione, errori e retry, servizio in tre passi senza duplicati, protezione bozze, guide senza scritture, attestati, responsive e stato di errore. API simulate; nessun dato online modificato.');
+ console.log('OK: dati persistiti e progressi reali, salvataggio per sezione, errori e retry, servizio in una schermata senza duplicati, protezione bozze, guide senza scritture, attestati, responsive e stato di errore. API simulate; nessun dato online modificato.');
  }
 } finally { await browser.close(); }

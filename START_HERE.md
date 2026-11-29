@@ -14,6 +14,8 @@ Questa pagina è un ingresso breve, non un registro a cui anteporre ogni rilasci
 Poi leggere soltanto le specifiche del blocco su cui si interviene. La mappa
 completa è nel handoff; l'architettura futura resta nei quattro documenti Core.
 
+Per la revisione delle 38 pagine dell’analisi grafica del 27 novembre, consulta [interventi, prove e limiti del 29 novembre](docs/FINITURA_VISIVA_2026_11_29.md).
+
 ## Situazione da non ricominciare
 
 Su GitHub sono presenti ricerca Addestratori/Pensioni ed Esposizioni (`7f11610`),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Archive, BarChart3, Building2, CalendarDays, CalendarPlus, ChevronDown, Contact, ExternalLink, Handshake, Inbox, LogOut, PawPrint, UserRound,
+  Archive, BarChart3, Building2, CalendarDays, CalendarPlus, ChevronDown, Contact, Home, Handshake, Inbox, LogOut, PawPrint, UserRound,
   LayoutDashboard, LayoutGrid, Repeat2, SlidersHorizontal, Ticket, X, type LucideIcon,
 } from 'lucide-react';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -19,15 +19,15 @@ const groups: { label: string; tools: Tool[] }[] = [
     { id: 'dashboard', label: 'La tua giornata', icon: LayoutDashboard, path: '/pro' },
     { id: 'new-appointment', label: 'Nuovo appuntamento', icon: CalendarPlus, path: '/pro/calendar?new=1' },
     { id: 'bookings', label: 'Richieste e messaggi', icon: Inbox, path: '/pro/bookings' },
-    { id: 'calendar', label: 'Calendario', icon: CalendarDays, path: '/pro/calendar' },
+    { id: 'calendar', label: 'Calendario e disponibilità', icon: CalendarDays, path: '/pro/calendar' },
     { id: 'team', label: 'Istruttori del centro', icon: Building2, path: '/pro/team', available: 'centre' },
-    { id: 'collaborations', label: 'Le mie collaborazioni', icon: Handshake, path: '/account/centres' },
+    { id: 'collaborations', label: 'Collaborazioni con i centri', icon: Handshake, path: '/account/centres' },
   ] },
   { label: 'Clienti e lezioni', tools: [
-    { id: 'crm', label: 'Clienti', icon: Contact, path: '/pro/crm' },
+    { id: 'crm', label: 'Clienti e cani', icon: Contact, path: '/pro/crm' },
     { id: 'archive', label: 'Relazioni e archivio', icon: Archive, path: '/pro/archive', available: 'continuity' },
-    { id: 'passes', label: 'Pacchetti', icon: Ticket, path: '/pro/passes' },
-    { id: 'subscriptions', label: 'Abbonamenti alle lezioni', icon: Repeat2, path: '/pro/subscriptions' },
+    { id: 'passes', label: 'Pacchetti di lezioni', icon: Ticket, path: '/pro/passes' },
+    { id: 'subscriptions', label: 'Abbonamenti', icon: Repeat2, path: '/pro/subscriptions' },
   ] },
   { label: 'Configurazione', tools: [
     { id: 'settings', label: 'Profilo guidato', icon: SlidersHorizontal, path: '/pro/settings' },
@@ -69,9 +69,9 @@ function StudioFrame({children,active}:{children:ReactNode;active:string}) {
       <div className="pg-studio-identity"><span className="pg-studio-mobile-mark" aria-hidden="true"><PawPrint size={19} /></span>
         <strong>PortaleCinofilo</strong><span className="pg-studio-divider" /><span className="pg-studio-name">Studio professionista</span></div>
       <div className="pg-studio-tools">
-        <RouteLink to="/search?type=trainer" className="pg-studio-public"><ExternalLink size={16} /> Visita il portale</RouteLink>
+        <RouteLink to="/" className="pg-studio-public"><Home size={16} aria-hidden /> Visita il portale</RouteLink>
         <details className="pg-studio-account" ref={accountRef}><summary aria-label="Menu account"><UserRound size={18} /><span>{profile?.full_name?.trim().split(/\s+/)[0] || 'Account'}</span><ChevronDown size={14} /></summary>
-          <div className="pg-account-panel"><strong>{profile?.full_name || 'Il tuo account'}</strong><RouteLink to="/account/contacts">Recapiti account</RouteLink><RouteLink to="/search?type=trainer">Visita il portale</RouteLink>
+          <div className="pg-account-panel"><strong>{profile?.full_name || 'Il tuo account'}</strong><RouteLink to="/account/contacts">Profilo e recapiti</RouteLink><RouteLink to="/">Visita il portale</RouteLink>
             <div><ThemeToggle /></div><button type="button" onClick={event=>{if(accountRef.current)accountRef.current.open=false;window.dispatchEvent(new CustomEvent('pc:help',{detail:accountRef.current?.querySelector('summary')??event.currentTarget}));}}>Aiuto</button><button type="button" onClick={leave} disabled={leaving}><LogOut size={16} /> {leaving ? 'Uscita…' : 'Esci'}</button>
             {logoutError && <span role="alert">Uscita non riuscita. Riprova.</span>}</div></details>
         <button type="button" className="pg-studio-menu" ref={menuRef} aria-label={open ? 'Chiudi menu professionista' : 'Apri menu professionista'}

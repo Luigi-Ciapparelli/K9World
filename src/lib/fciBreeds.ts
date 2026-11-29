@@ -1,3 +1,5 @@
+export const mixedBreedName = 'Meticcio / altra razza';
+
 export type FciBreed = {
   name: string;
   slug: string;

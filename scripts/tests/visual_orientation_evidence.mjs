@@ -109,9 +109,12 @@ async function prepare(scene,view){
 const has=(p,name)=>p.getByText(name,{exact:true}).first().waitFor();
 const readyH1=async p=>{await p.locator('h1').first().waitFor();};
 const scenes=[
+  {id:'recherche-initiale',title:'Ricerca al primo accesso',route:'/search',ready:p=>p.getByRole('region',{name:group==='prima'?/^(?:Nessun risultato|Inizia la ricerca)$/:/^Inizia la ricerca$/}).first().waitFor()},
+  {id:'profilo-guidato',title:'Profilo guidato in preparazione',route:'/#/pro/settings',person:'studio-pending',ready:p=>p.getByRole('heading',{level:1}).first().waitFor()},
+  {id:'servizio',title:'Preparazione di un servizio',route:'/#/pro/settings?step=services',person:'studio-ok',ready:async p=>{await p.getByRole('button',{name:/Aggiungi servizio|Crea un servizio|Crea servizio|Nuovo servizio/}).first().click();await p.locator('input:visible').first().waitFor();}},
   {id:'home',title:'Prima visita',route:'/',ready:readyH1},
   {id:'accesso',title:'Accesso',route:'/signin',ready:p=>p.getByRole('button',{name:'Accedi',exact:true}).waitFor()},
-  {id:'iscrizione',title:'Iscrizione',route:'/signup',ready:p=>group==='prima'?p.getByRole('button',{name:'Continua',exact:true}).waitFor():p.locator('form input').first().waitFor()},
+  {id:'iscrizione',title:'Iscrizione',route:'/signup',ready:p=>p.locator('form input').first().waitFor()},
   {id:'cliente-nuovo',title:'Prima visita del cliente',person:'owner-new',route:'/#/owner',ready:readyH1},
   {id:'cliente',title:'Area cliente con appuntamenti',person:'owner',route:'/#/owner',ready:readyH1},
   {id:'cani',title:'I miei cani · con e senza foto',person:'owner',route:'/#/owner/dogs',ready:async p=>{await has(p,longName);await has(p,shortName);await p.waitForFunction(()=>[...document.images].some(i=>i.src.includes('demo-portrait')&&i.complete&&i.naturalWidth===240));}},
@@ -164,15 +167,70 @@ try{
         assert.ok((await start.boundingBox()).y<view.height);
         meta.interazione='La ricerca è subito disponibile per il primo accesso.';
       }
+      if(group==='dopo' && scene.id==='studio-attesa'){
+        await p.getByRole('button',{name:'Prova l’agenda con un esempio'}).click();const demo=p.getByRole('dialog',{name:'Una giornata al campo'});
+        await demo.getByLabel('Orario della lezione di esempio').selectOption('16:00');await demo.getByRole('button',{name:'Aggiungi la lezione di esempio'}).click();await demo.getByRole('status').filter({hasText:'Luna aggiunta alle 16:00'}).waitFor();
+        await p.screenshot({path:path.join(dir,key+'-demo.png'),animations:'disabled'});await p.keyboard.press('Escape');await demo.waitFor({state:'hidden'});
+        await p.getByRole('button',{name:'Prova l’agenda con un esempio'}).click();assert.equal(await demo.getByRole('listitem').count(),2);await demo.getByRole('button',{name:'Chiudi la prova'}).click();assert.deepEqual(boundary,[]);
+      }
+      if(group==='dopo' && scene.id==='profilo-guidato'){
+        await p.getByRole('button',{name:'Anteprima privata del profilo'}).click();const preview=p.getByRole('dialog',{name:'Anteprima del profilo'});await preview.getByRole('heading',{name:'Centro dimostrativo Ginestra'}).waitFor();await preview.getByText('Lezione individuale',{exact:true}).waitFor();
+        await p.screenshot({path:path.join(dir,key+'-anteprima.png'),animations:'disabled'});await p.keyboard.press('Escape');await preview.waitFor({state:'hidden'});assert.deepEqual(boundary,[]);
+      }
+      if(group==='dopo' && scene.id==='servizio'){
+        const form=p.locator('.pc-service-editor');await form.getByLabel('Nome del servizio').fill('Pensione di prova');await form.getByLabel('Tipo di durata').selectOption('daily');assert.equal(await form.getByLabel('Giorni',{exact:true}).inputValue(),'1');
+        await form.getByRole('button',{name:'Chiudi',exact:true}).click();await form.getByRole('button',{name:'Continua a modificare'}).click();assert.equal(await form.getByLabel('Nome del servizio').inputValue(),'Pensione di prova');assert.deepEqual(boundary,[]);
+      }
       if(group==='dopo' && scene.id==='agenda'){
         const help=p.locator('.pc-help-dock button');await help.focus();await p.keyboard.press('Enter');
         const dlg=p.getByRole('dialog');await dlg.waitFor();await p.keyboard.press('Escape');await dlg.waitFor({state:'hidden'});
         await p.waitForFunction(()=>document.activeElement===document.querySelector('.pc-help-dock button'));
       }
+      if(group==='dopo' && scene.person?.startsWith('owner') && view.width===375){const nav=p.getByRole('navigation',{name:'Area cliente',exact:true});const y=await nav.locator('a').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));assert.equal(y.length,5);assert.ok(Math.max(...y)-Math.min(...y)<3,'Le cinque sezioni devono stare sulla stessa riga mobile');}
       if(group==='dopo' && scene.id==='cani'){
         await has(p,'Peso non indicato');await has(p,'24,5 kg');
         const fits=await p.getByText(longName,{exact:true}).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth+1);
         assert.ok(fits,'Il nome lungo deve rimanere leggibile');meta.interazione='Foto verticale, nome lungo e peso non indicato.';
+      }
+      if(scene.id==='cani'){
+        const edit=p.getByRole('button',{name:'Modifica '+shortName,exact:true});
+        await edit.press('Enter');
+        const dialog=p.getByRole('dialog',{name:'Modifica cane'}), breed=dialog.getByLabel('Razza',{exact:true});
+        await breed.fill('Pasto');
+        if(group==='dopo'){
+          const choices=dialog.getByRole('listbox',{name:'Razze suggerite'});
+          await choices.getByRole('option').filter({hasText:/Pastore/}).first().waitFor();
+          await breed.press('ArrowUp');
+          await choices.getByRole('option',{selected:true}).filter({hasText:'Meticcio'}).waitFor();
+          await breed.press('ArrowDown');
+          const picked=await choices.getByRole('option',{selected:true}).locator('strong').innerText();
+          await breed.press('Enter');
+          assert.equal(await breed.inputValue(),picked);
+          assert.equal(await breed.evaluate(e=>e===document.activeElement),true);
+          await breed.fill('Pasto');
+          await breed.press('ArrowDown');
+        }
+        await p.screenshot({path:path.join(dir,key+'-scelta-razza.png'),animations:'disabled'});
+        if(group==='dopo'){
+          await breed.press('Escape');
+          assert.ok(await dialog.isVisible());
+          await dialog.getByRole('listbox').waitFor({state:'hidden'});
+        }
+        await p.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        assert.ok(await edit.evaluate(e=>e===document.activeElement));
+        if(group==='dopo'){
+          const remove=p.getByRole('button',{name:'Elimina '+shortName,exact:true});
+          await remove.press('Enter');
+          const confirmation=p.getByRole('dialog',{name:'Eliminare la scheda di '+shortName+'?'});
+          assert.ok(await confirmation.getByRole('button',{name:'Annulla'}).evaluate(e=>e===document.activeElement));
+          await p.keyboard.press('Escape');await confirmation.waitFor({state:'hidden'});
+          assert.ok(await remove.evaluate(e=>e===document.activeElement));
+          const bookings=p.getByRole('navigation',{name:'Area cliente'}).getByRole('link',{name:'Prenotazioni'});
+          await bookings.press('Enter');
+          await p.getByRole('heading',{level:1,name:/Prenotazioni/}).waitFor();
+          await p.goBack();await edit.waitFor();
+        }
       }
       if(group==='dopo' && scene.id==='cane-senza-peso'){await has(p,'Peso non indicato');}
       if(scene.id==='rubrica'){
@@ -180,7 +238,7 @@ try{
         const dialog=p.getByRole('dialog');await dialog.waitFor();
         await dialog.getByText(shortName,{exact:true}).waitFor();
         await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
-        const find=p.locator('#client-search');await find.fill('Nocciola');await find.press('Enter');
+        const find=p.locator('#client-search');await find.fill('Nocciola');await Promise.all([p.waitForResponse(r=>r.url().endsWith('/get_professional_client_page')&&r.request().postDataJSON()?.p_query==='Nocciola'),p.locator('form').filter({has:find}).getByRole('button',{name:'Cerca',exact:true}).click()]);
         await p.waitForFunction(()=>document.body.innerText.includes('Andrea Demo')&&!document.body.innerText.includes('Arianna Demo'));
         meta.interazione='Apertura scheda, cane, Escape e ricerca per cane verificati.';
       }
@@ -206,7 +264,7 @@ try{
         meta.contrasto={recupero:ratios[0],accedi:ratios[1]};
         if(group==='dopo'&&view.dark)assert.ok(ratios.every(x=>x>=4.5),'testo login tema scuro: '+ratios);
       }
-      records.push(meta);
+      assert.deepEqual(errors,[]);assert.deepEqual(boundary,[]); records.push(meta);
       console.log(group+' '+key+' · '+h1.join(' / '));
     }catch(err){
       failures.push({scene:scene.id,view:key,cause:String(err).split('\n')[0]});

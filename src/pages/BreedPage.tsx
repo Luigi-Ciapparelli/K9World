@@ -1,3 +1,4 @@
+import '../breed-catalogue.css';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -60,19 +61,9 @@ export function BreedPage({ slug, initialBreed }: { slug: string; initialBreed?:
   const guide = BREED_GUIDES[breed.slug];
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <main className="pc-catalogue-page min-h-screen">
       <div className="max-w-5xl mx-auto px-5 md:px-6 py-10">
-        <button
-          type="button"
-          onClick={() => {
-            if (window.history.length > 1) window.history.back();
-            else navigate(`/gruppi-fci/${breed.fciGroup}`);
-          }}
-          className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-emerald-700 mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Indietro
-        </button>
+        <nav aria-label="Percorso" className="pc-breadcrumbs"><RouteLink to="/impara">Impara</RouteLink><span aria-hidden>›</span><RouteLink to="/razze">Razze</RouteLink><span aria-hidden>›</span><RouteLink to={'/gruppi-fci/'+breed.fciGroup}>Gruppo {breed.fciGroup}</RouteLink><span aria-hidden>›</span><span aria-current="page">{breed.name}</span></nav>
 
         <section className="bg-white rounded-3xl border border-stone-200 p-7 md:p-10">
           <div className="flex items-start gap-4">
@@ -209,7 +200,7 @@ export function BreedPage({ slug, initialBreed }: { slug: string; initialBreed?:
           </RouteLink>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
 

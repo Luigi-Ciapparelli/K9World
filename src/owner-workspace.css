@@ -7,7 +7,7 @@
 .pc-owner-heading h1{font:600 clamp(1.95rem,4vw,2.75rem)/1.12 var(--pc-font-display,serif);color:var(--ow-ink)}.pc-owner-heading p{color:var(--ow-soft);margin-top:.35rem}
 .pc-owner-back,.pc-owner-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ow-action);text-decoration:underline;text-underline-offset:3px;font-weight:650}
 .pc-owner-primary,.pc-owner-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem .95rem;font-weight:675;border-radius:.65rem}
-.pc-owner-primary{background:#22573b;color:white}.pc-owner-primary:hover{background:#173e2a}.dark .pc-owner-primary{background:#b3ddb9;color:#15291a}
+.pc-owner-primary{background:var(--pc-action-bg);color:var(--pc-action-ink)}.pc-owner-primary:hover{background:var(--pc-action-hover)}
 .pc-owner-secondary{color:var(--ow-action);border:1px solid var(--ow-rule);background:var(--ow-paper)}
 .pc-owner-surface,.pc-dog-card,.pc-owner-tile{background:var(--ow-paper);border:1px solid var(--ow-rule);border-radius:1rem;padding:clamp(14px,2.6vw,24px)}
 .pc-owner-greeting{display:flex;align-items:center;gap:1rem;min-width:0}.pc-owner-eyebrow{font-size:.875rem;font-weight:700;color:var(--ow-soft);margin-bottom:.3rem}
@@ -24,3 +24,8 @@
 .pc-dog-dialog{width:min(32rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;overscroll-behavior:contain;border:1px solid var(--ow-rule);background:var(--ow-paper);color:var(--ow-ink);border-radius:1rem;margin:auto}.pc-dog-dialog::backdrop{background:#101b14a8}
 @media(max-width:480px){.pc-owner-at-a-glance{grid-template-columns:1fr;gap:.5rem}.pc-owner-tile{padding:.85rem 1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .7rem}.pc-owner-tile h2,.pc-owner-tile strong,.pc-owner-tile p{grid-column:1}.pc-owner-tile .pc-owner-link{grid-column:2;grid-row:1/4;align-self:center;max-width:7.5rem;text-align:right}.pc-dog-detail-head{grid-template-columns:minmax(4.5rem,5.5rem) minmax(0,1fr);gap:.75rem;padding:1rem}.pc-owner-wrap{padding-top:1rem}}
 .pc-owner-booking-filters{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem}.pc-owner-booking-filters a{display:inline-flex;align-items:center;padding:.5rem 1rem;min-height:44px;border-radius:.5rem;border:1px solid var(--ow-rule);color:var(--ow-action);font-weight:650}.pc-owner-booking-filters [aria-current]{border-color:var(--ow-action);background:var(--ow-tint);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.pc-dog-dialog-close {display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:.55rem;color:var(--ow-action)}
+.pc-owner-form-error,.pc-owner-notice {padding:.65rem .9rem;margin-block:.8rem;border-inline-start:3px solid currentColor;border-radius:.3rem;background:var(--ow-tint);color:var(--ow-ink)}
+.pc-owner-form-error {color:#923627}.dark .pc-owner-form-error {color:#ffc1b1}
+.pc-dog-dialog input:not([type=file]):not([type=checkbox]),.pc-dog-dialog textarea {font-size:1rem;min-height:44px}
+.pc-dog-dialog label:has(input[type=checkbox]),.pc-dog-dialog label:has(input[type=file]) {min-height:44px;align-items:center}

@@ -176,3 +176,5 @@
   .im-lesson .im-tabs button {font-size:.875rem}
   .im-lesson .im-outline {width:100%}
 }
+
+.im-reading .im-reading-note{display:grid;gap:.4rem;margin:.8rem 0 .4rem}.im-reading-note textarea{width:100%;min-height:3.5rem}.im-reading .im-prompt small{font-size:.85rem}

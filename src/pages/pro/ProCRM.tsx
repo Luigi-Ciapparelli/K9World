@@ -73,6 +73,6 @@ function ClientWorkspace({ userId }: { userId: string }) {
       </div>}
       {(data.total > 20 || search.page > 0) && <nav aria-label="Pagine clienti" className="mt-6 flex items-center justify-between gap-2 text-sm"><button type="button" disabled={search.page === 0} onClick={() => setSearch(old => ({ ...old, page: old.page - 1 }))} className="rounded-xl border px-4 py-3 disabled:opacity-40">Precedente</button><span>Pagina {search.page + 1}</span><button type="button" disabled={(search.page + 1) * 20 >= data.total} onClick={() => setSearch(old => ({ ...old, page: old.page + 1 }))} className="rounded-xl border px-4 py-3 disabled:opacity-40">Successiva</button></nav>}
     </>}
-    {selected && <ProfessionalClientDialog key={selected.id} client={selected} userId={userId} portrait={portraits[selected.id]} onClose={changed => { setSelected(null); if (changed) refresh(); window.requestAnimationFrame(() => { const target = opener.current; if (target?.isConnected) target.focus(); else heading.current?.focus(); }); }} />}
+    {selected && <ProfessionalClientDialog key={selected.id} client={selected} userId={userId} portrait={portraits[selected.id]} onClose={changed => { setSelected(null); if (changed) refresh(); window.requestAnimationFrame(() => { if (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected) return; const target = opener.current; if (target?.isConnected) target.focus(); else heading.current?.focus(); }); }} />}
   </div>;
 }
