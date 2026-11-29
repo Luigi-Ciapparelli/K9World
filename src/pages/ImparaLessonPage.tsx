@@ -17,7 +17,15 @@ export function ImparaLessonPage({slug}:{slug:string}) {
   return <Lesson key={slug} lesson={lesson}/>;
 }
 function Lesson({lesson}:{lesson:ImparaLesson}) {
-  const {navigate}=useRouter();
+  const {navigate,path}=useRouter();
+  const helpPanel = useRef<HTMLElement>(null);
+  const returnToHelp = new URLSearchParams(path.split('?')[1]).get('sezione') === 'aiuto';
+  useEffect(() => {
+    if (returnToHelp && helpPanel.current) {
+      helpPanel.current.focus({preventScroll: true});
+      helpPanel.current.scrollIntoView({block: 'start'});
+    }
+  }, [returnToHelp]);
   const {progress,update,saved}=useImparaProgress();
   const status=lessonStatus(lesson,progress);
   const readingsDone=status.studied===lesson.sublessons.length;
@@ -66,7 +74,7 @@ function Lesson({lesson}:{lesson:ImparaLesson}) {
             </form>}
             <p className="im-small">Questa autoverifica non conferisce una qualifica né certifica competenze pratiche.</p>
           </section>}
-          <section className="im-panel" aria-labelledby="lesson-help-title">
+          <section ref={helpPanel} className="im-panel im-lesson-help" tabIndex={-1} aria-labelledby="lesson-help-title">
             <h2 id="lesson-help-title">Vuoi parlarne con un professionista?</h2>
             <p>Cerca un educatore nella tua zona.</p>
             <div className="im-actions">
