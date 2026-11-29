@@ -4,7 +4,7 @@ Riferimento: *PortaleCinofilo: analisi grafica e di usabilità*, 27 novembre, 38
 
 | Priorità del PDF | Intervento o riscontro |
 |---|---|
-| 1 · Ricerca | Il primo accesso invita a scegliere la zona. Caricamento, errore e assenza di risultati hanno esiti distinti. Cambia zona, rimozione dei filtri, località da tastiera e link condivisibile. Si ordina solo con almeno due risultati. |
+| 1 · Ricerca | Il primo accesso invita a scegliere la zona. Caricamento, errore e assenza di risultati hanno esiti distinti. Cambia zona, rimozione dei filtri, località da tastiera e link condivisibile. Si ordina solo con almeno due risultati. Con i suggerimenti aperti, un solo clic apre le attività con bestiame o cani da caccia e conserva la città inserita. |
 | 2 · Cani | Ricontrollati schede italiane, foto verticale, nome lungo, sagoma centrata e «Peso non indicato». Il peso facoltativo si salva come valore assente. Il campo razza dell’iscrizione e della scheda cane permette di scorrere le opzioni con le frecce e scegliere con Invio. Escape chiude prima i suggerimenti, poi il modulo. L’eliminazione della scheda chiede conferma. |
 | 3 · Tema | Due temi espliciti e Auto sotto Aspetto; verificati accesso, ricerca e le schermate di lavoro negli stati descritti sotto. |
 | 4 · Studio e approvazione | Azione coerente con i requisiti, collegamento alle verifiche e alle qualifiche. In attesa è possibile provare una giornata con dati inventati. La demo si azzera alla chiusura; l’agenda personale con salvataggio mantiene l’approvazione esistente. |

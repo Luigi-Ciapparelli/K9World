@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { loadFciBreeds, normalizeBreedSearch, mixedBreedName, type FciBreed } from '../lib/fciBreeds';
+import { useComboboxDismiss } from '../lib/useComboboxDismiss';
 import { useVisibleOption } from '../lib/useVisibleOption';
 import '../breed-field.css';
 
@@ -18,6 +19,7 @@ export function BreedField({ id, label, value, selectedSlug, onChange }: Props) 
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let current = true;
@@ -42,7 +44,8 @@ export function BreedField({ id, label, value, selectedSlug, onChange }: Props) 
 
   useVisibleOption(activeId);
 
-  function close() { setOpen(false); setActive(-1); }
+  const close = useCallback(() => { setOpen(false); setActive(-1); }, []);
+  useComboboxDismiss(open, field, close);
   function choose(breed: FciBreed | null) {
     onChange(breed?.name ?? mixedBreedName, breed);
     close();
@@ -63,9 +66,8 @@ export function BreedField({ id, label, value, selectedSlug, onChange }: Props) 
     }
   }
 
-  return <div className="pc-breed-field" onBlur={event => {
+  return <div className="pc-breed-field" ref={field} onBlur={event => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-    close();
     if (selectedSlug || value === mixedBreedName) return;
     if (query === 'meticcio') onChange(mixedBreedName, null);
     else {

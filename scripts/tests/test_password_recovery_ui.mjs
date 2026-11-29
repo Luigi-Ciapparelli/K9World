@@ -158,7 +158,8 @@ try {
   await root.page.waitForURL(base + '/reset-password');
   assert.ok(await root.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await root.page.getByRole('button', { name: 'Torna ad accedere' }).click();
-  await root.page.waitForURL(base + '/#/signin'); await root.context.close();
+  await root.page.waitForURL(base + '/signin');
+  await root.page.getByRole('heading', { name: 'Bentornato', exact: true }).waitFor(); await root.context.close();
 
   const confirmation = await setup();
   await confirmation.page.goto(callback('/', 'signup'));

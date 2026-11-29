@@ -7,6 +7,11 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname));
 const browser=await chromium.launch({headless:true,...(process.env.PC_CHROMIUM_PATH?{executablePath:process.env.PC_CHROMIUM_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
 const uid='d0000000-0000-0000-0000-000000000001';const errors=[];
 async function shot(page,name){if(process.env.PC_SCREENSHOTS){await fs.mkdir(process.env.PC_SCREENSHOTS,{recursive:true});await page.screenshot({path:process.env.PC_SCREENSHOTS+'/'+name+'.png',fullPage:true});}}
+async function chooseActivity(page, label) {
+ const section = page.locator('details').filter({has:page.locator('summary', {hasText:'Attività con bestiame o cani da caccia'})});
+ if (!(await section.evaluate(element => element.open))) await section.locator('summary').click();
+ await section.getByRole('button', {name:label, exact:true}).click();
+}
 async function setup(width,professional=false){
  const ctx=await browser.newContext({viewport:{width,height:950},serviceWorkers:'block'});
  if(professional)await ctx.addInitScript(uid=>localStorage.setItem('sb-pc-home-test-auth-token',JSON.stringify({access_token:'synthetic-token',refresh_token:'synthetic-refresh',expires_at:Math.floor(Date.now()/1000)+3600,token_type:'bearer',user:{id:uid,email:'test@example.invalid',aud:'authenticated',role:'authenticated'}})),uid);
@@ -56,14 +61,15 @@ try {
    await page.getByRole('button',{name:'Filtri facoltativi',exact:false}).click();
   }
   await shot(page,'daily-search-'+width);
-  await page.getByRole('textbox',{name:/^Città o zona/}).fill('Rimini');
-  await page.getByRole('button',{name:'Lavoro con il bestiame',exact:true}).click();await page.waitForURL(/training=livestock/);
+  await page.getByRole('combobox',{name:/^Città o zona/}).fill('Rimini');
+  await page.getByRole('listbox', {name:'Comuni suggeriti'}).getByRole('option', {name:/Rimini/}).first().waitFor();
+  await chooseActivity(page,'Lavoro con il bestiame');await page.waitForURL(/training=livestock/);
   await page.getByText('Specialista bestiame',{exact:true}).waitFor();
   let query=calls.filter(c=>c.name==='search_training_professionals').at(-1).body;
   assert.equal(query.p_focus,'livestock');assert.ok(query.p_lat || query.p_zone_text==='Rimini');
-  assert.equal(await page.getByRole('textbox',{name:/^Città o zona/}).inputValue(),'Rimini');
+  assert.equal(await page.getByRole('combobox',{name:/^Città o zona/}).inputValue(),'Rimini');
   await shot(page,'specialist-search-'+width);
-  await page.getByRole('button',{name:'Addestramento per la caccia',exact:true}).click();await page.getByText('Specialista caccia',{exact:true}).waitFor();
+  await chooseActivity(page,'Addestramento per la caccia');await page.getByText('Specialista caccia',{exact:true}).waitFor();
   await page.goBack();await page.getByText('Specialista bestiame',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Torna all’educazione quotidiana',exact:true}).click();await page.getByText('Educatore quotidiano',{exact:true}).waitFor();
   assert.ok(!page.url().includes('training='));
@@ -71,7 +77,7 @@ try {
   assert.equal(await page.getByRole('button',{name:'Lavoro con il bestiame',exact:true}).count(),0);
   await page.goto(base+'/search?training=invalid');await page.getByRole('alert').filter({hasText:'Attività non riconosciuta'}).waitFor();
   await page.getByRole('button',{name:'Cerca',exact:true}).click();await page.getByText('Educatore quotidiano',{exact:true}).waitFor();
-  fail('search_training_professionals');await page.getByRole('button',{name:'Addestramento per la caccia',exact:true}).click();
+  fail('search_training_professionals');await chooseActivity(page,'Addestramento per la caccia');
   await page.getByRole('button',{name:'Riprova',exact:true}).click();await page.getByText('Specialista caccia',{exact:true}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.goto(base+'/sport');await page.getByLabel('Disciplina sportiva').waitFor();

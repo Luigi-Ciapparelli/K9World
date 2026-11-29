@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react';
 import '../discovery.css';
+import { useComboboxDismiss } from '../lib/useComboboxDismiss';
 import { useVisibleOption } from '../lib/useVisibleOption';
 import { nearestMunicipality, queryCoordinates } from '../lib/discoveryCriteria';
 import {
@@ -99,6 +100,9 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
 
   const listOpen = suggestionsOpen && suggestions.length > 0;
   const activeId = listOpen && suggestions[highlight] ? optionsId + '-' + suggestions[highlight].code : undefined;
+  const cityField = useRef<HTMLDivElement>(null);
+  const dismissCities = useCallback(() => { setSuggestionsOpen(false); setHighlight(-1); }, []);
+  useComboboxDismiss(suggestionsOpen, cityField, dismissCities);
   useVisibleOption(activeId);
 
   const selectSuggestion = (city: ItalianCity) => {
@@ -222,7 +226,7 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
       </div>}
       <label htmlFor="search-address" className="pc-search-city-label">Città o zona <span>(facoltativa)</span></label>
       <div className="pc-search-fields">
-        <div className="pc-search-city-group" onBlur={e => {if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {setSuggestionsOpen(false);setHighlight(-1);}}}>
+        <div className="pc-search-city-group" ref={cityField}>
           <div className="pc-search-city-field"><MapPin aria-hidden="true" size={18}/>
             <input id="search-address" ref={cityInputRef} name="address" type="text" autoComplete="off"
               role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls={optionsId}
