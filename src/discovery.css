@@ -23,6 +23,7 @@
 .pc-no-results>div {display:flex;gap:.7rem;flex-wrap:wrap}
 .pc-search-jump {display:none}
 @media(max-width:600px){
+  .pc-search-retry {min-width:44px;min-height:44px}
   .pc-search-jump {display:block;min-height:44px;margin-top:6px}
   .pc-search-jump a {display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--pc-forest-700);text-decoration:underline;text-underline-offset:.2em}
   #esito-ricerca {scroll-margin-block-start:5.5rem}

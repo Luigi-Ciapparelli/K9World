@@ -140,7 +140,25 @@ try{
   await empty().getByRole('button',{name:'Azzera filtri'}).click();await p.getByRole('heading',{name:'Educatore demo A'}).waitFor();
   response='failure';await city.fill('Zona temporanea');await city.press('Enter');await p.getByRole('alert').filter({hasText:'Impossibile caricare'}).waitFor();assert.equal(await empty().count(),0);
   assert.equal(await contact.count(), 0, 'Search failed');
-  response='one';await p.getByRole('button',{name:'Riprova',exact:true}).click();await p.getByRole('heading',{name:'Educatore demo A'}).waitFor();assert.equal(await p.getByLabel('Ordina per').count(),0);
+  const retry = p.getByRole('button', { name: 'Riprova', exact: true });
+  if (width === 375) {
+    const target = await retry.boundingBox();
+    assert.ok(target && target.width >= 44 && target.height >= 44, 'Riprova has a full-size touch target');
+  }
+  const resultsHeading = p.locator('#esito-ricerca');
+  await retry.focus();
+  await retry.press('Enter');
+  await p.getByText('Caricamento dei risultati…', { exact: true }).waitFor();
+  await retry.waitFor();
+  assert.ok(await resultsHeading.evaluate(node => node === document.activeElement));
+  await p.keyboard.press('Tab');
+  assert.ok(await retry.evaluate(node => node === document.activeElement));
+  response = 'one';
+  await retry.press('Enter');
+  await p.getByRole('heading', { name: 'Educatore demo A' }).waitFor();
+  await p.getByRole('status').filter({ hasText: /^1 risultato vicino a Zona temporanea\.$/ }).waitFor();
+  assert.ok(await resultsHeading.evaluate(node => node === document.activeElement));
+  assert.equal(await p.getByLabel('Ordina per').count(), 0);
   await p.goto(base+'/sport');await p.getByLabel('Disciplina sportiva').selectOption('obedience');await Promise.all([p.waitForResponse(r=>r.url().endsWith('/search_sport_professionals')&&r.request().postDataJSON()?.p_discipline_id==='obedience'),p.getByRole('button',{name:'Trova addestratore per disciplina'}).click()]);assert.equal(query.body.p_discipline_id,'obedience');
   await p.goto(base+'/esposizioni');await p.getByRole('button',{name:'Handler per esposizioni'}).click();await Promise.all([p.waitForResponse(r=>r.url().endsWith('/search_exhibition_professionals')&&r.request().postDataJSON()?.p_service_type==='handler'),p.getByRole('button',{name:'Cerca',exact:true}).click()]);
   await p.goto(base+'/impara');await p.getByRole('button',{name:'Inizia dalle basi'}).click();const first=p.locator('.im-reading h2').first(),outline=p.locator('.im-outline');
