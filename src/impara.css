@@ -174,3 +174,5 @@
   .im-lesson .im-tabs button {font-size:.875rem}
   .im-lesson .im-outline {width:100%}
 }
+.im-lesson-help {scroll-margin-block-start:6rem}
+.im-lesson-help:focus-visible {outline:3px solid #c09238;outline-offset:4px}

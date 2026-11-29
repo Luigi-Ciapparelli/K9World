@@ -59,6 +59,7 @@ try {
  assert.equal(await page.getByRole('radio').first().isDisabled(),true,'submitted answers cannot change under stale feedback');
  if(screenshots)await page.screenshot({path:`${screenshots}/impara-verifica.png`,fullPage:true});
  const lessonHelp = page.getByRole('region', { name: 'Vuoi parlarne con un professionista?' });
+ const studiedBeforeSearch = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).studied, key);
  await lessonHelp.getByRole('link', { name: 'Trova aiuto per il cane' }).click();
  await page.getByText('Continui da Impara', { exact: true }).waitFor();
  await page.getByLabel('Città o zona').fill('Rimini');
@@ -70,8 +71,13 @@ try {
  assert.equal(searchParams.get('topic'), lessons[0].slug);
  assert.equal(searchParams.get('training') ?? 'companion', 'companion');
  await page.goBack();
- await page.goBack();
+ const backToLesson = page.getByRole('link', { name: 'Torna alla lezione', exact: true });
+ assert.equal(await backToLesson.getAttribute('href'), `/impara/stage-1/${lessons[0].slug}?sezione=aiuto`);
+ await backToLesson.focus();
+ await page.keyboard.press('Enter');
  await page.getByRole('heading', { name: lessons[0].title, exact: true }).waitFor();
+ assert.ok(await lessonHelp.evaluate(el => el === document.activeElement));
+ assert.deepEqual(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).studied, key), studiedBeforeSearch);
  await page.getByRole('link',{name:'Lezione successiva'}).click();
  await page.getByRole('heading',{name:lessons[1].title,exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Ho letto questa parte',exact:true}).count(),lessons[1].sublessons.length,'lesson-local state reset');
@@ -144,6 +150,16 @@ try {
  const second=await context.newPage();await second.goto(base+'/#/impara');await second.getByText('1 di 8 lezioni completate').waitFor();
  await page.evaluate(k=>{const p=JSON.parse(localStorage.getItem(k));p.studied=[];localStorage.setItem(k,JSON.stringify(p));},key);
  await second.getByText('0 di 8 lezioni completate').waitFor();await second.close();
+ for (const lesson of lessons) {
+   await page.goto(base + '/search?type=trainer&source=impara&topic=' + lesson.slug);
+   await backToLesson.waitFor();
+   assert.equal(await backToLesson.getAttribute('href'), `/impara/stage-1/${lesson.slug}?sezione=aiuto`);
+ }
+ for (const query of ['source=impara', 'source=impara&topic=inesistente', `source=home&topic=${lessons[0].slug}`, `topic=${lessons[0].slug}`]) {
+   await page.goto(base + '/search?type=trainer&' + query);
+   await page.getByLabel('Città o zona').waitFor();
+   assert.equal(await backToLesson.count(), 0);
+ }
  await context.close();
  console.log('OK: public course, gating, notes reload, quiz feedback, route state, Rex completion, early clicks, keyboard, partial resume and legacy completion, notebook, backup import/reset and cross-tab sync.');
  const mobile=await setup({width:390,height:844});
@@ -156,8 +172,17 @@ try {
    .getByRole('link', { name: 'Trova aiuto per il cane', exact: true });
  await mobileHelp.tap();
  await mobile.page.getByText('Continui da Impara', { exact: true }).waitFor();
- await mobile.page.goBack();
+ await mobile.page.getByLabel('Città o zona').fill('Pennabilli');
+ await mobile.page.getByRole('button', { name: 'Cerca', exact: true }).tap();
+ await mobile.page.getByRole('link', { name: 'Vai all’esito della ricerca' }).tap();
+ assert.ok(await mobile.page.locator('#esito-ricerca').evaluate(el => el === document.activeElement));
+ const mobileBack = mobile.page.getByRole('link', { name: 'Torna alla lezione', exact: true });
+ const touchTarget = await mobileBack.boundingBox();
+ assert.ok(touchTarget && touchTarget.height >= 44 && touchTarget.width >= 44);
+ assert.ok(touchTarget.y >= 0 && touchTarget.y + touchTarget.height <= mobile.page.viewportSize().height);
+ await mobileBack.tap();
  await mobile.page.getByRole('heading', { name: lessons[0].title, exact: true }).waitFor();
+ assert.ok(await mobileHelp.evaluate(link => link.closest('section') === document.activeElement));
  await mobile.page.evaluate(()=>{localStorage.setItem('pawconnect-theme','dark');});await mobile.page.reload();
  await mobile.page.getByRole('heading',{name:lessons[0].title,exact:true}).waitFor();
  if(screenshots)await mobile.page.screenshot({path:`${screenshots}/impara-dark-mobile.png`,fullPage:true});
@@ -182,6 +207,38 @@ try {
  const canvas=await mobileRex.locator('canvas').boundingBox();assert.ok(Math.abs(canvas.width/canvas.height-960/540)<.05,'canvas keeps its aspect ratio');
  if(screenshots)await mobile.page.locator('.im-rex').screenshot({path:`${screenshots}/rex-mobile-dark.png`});
  await mobile.context.close();
+
+ const narrow = await setup({width:320,height:568});
+ const retryCase = {status:400, json:{message:'Errore dimostrativo'}};
+ const centreCase = {json:[{id:'d0000000-0000-0000-0000-000000000001', display_name:'Centro dimostrativo di Rimini', entity_kind:'facility', professional_type:'trainer', matching_services:[]}]};
+ let result;
+ await narrow.page.route('**/rest/v1/rpc/search_public_professionals', async request => {
+   assert.ok([new URL(base).origin, 'https://pc-impara-test.supabase.co'].includes(new URL(request.request().url()).origin));
+   await request.fulfill(result);
+ });
+ for (const [reply, role, action] of [[{json:[]}, 'link', 'Scrivi alla redazione'], [centreCase, 'link', 'Vedi profilo e competenze'], [retryCase, 'button', 'Riprova']]) {
+   result = reply;
+   const p = narrow.page;
+   await p.goto(base + `/search?source=impara&topic=${lessons[0].slug}&type=trainer&address=Rimini`);
+   const primary = p.getByRole(role, {name:action,exact:true});
+   await primary.waitFor();
+   await p.getByRole('link',{name:'Vai all’esito della ricerca'}).tap();
+   const back = p.getByRole('link',{name:'Torna alla lezione',exact:true});
+   assert.equal(await back.count(),1);
+   const header = await p.locator('.pc-site-header').boundingBox();
+   const fits = box => box && box.y >= header.y + header.height - 1 && box.y + box.height <= 568;
+   assert.ok(fits(await back.boundingBox()),'Return link is already visible after jumping to the results');
+   await p.keyboard.press('Tab');
+   assert.ok(await primary.evaluate(el => el === document.activeElement));
+   await p.keyboard.press('Tab');
+   assert.ok(await back.evaluate(el => el === document.activeElement));
+   await p.keyboard.press('Enter');
+   const panel = p.getByRole('region',{name:'Vuoi parlarne con un professionista?'});
+   await panel.waitFor();
+   assert.ok(await panel.evaluate(el => el === document.activeElement));
+   assert.ok(fits(await panel.boundingBox()),'Return lands on the help panel below the header');
+ }
+ await narrow.context.close();
  // The full basics are reachable; all new learning topics have an explanation and quiz.
  const basics=await setup();await basics.page.goto(base+`/#/impara/stage-1/${basicsLesson.slug}`);
  for(const heading of ['Condizionamento classico: un evento ne anticipa un altro','Condizionamento operante: le conseguenze contano','Rinforzo e punizione: leggere i termini tecnici','Segnali, generalizzazione e mantenimento']) await basics.page.getByRole('heading',{name:heading,exact:true}).waitFor();

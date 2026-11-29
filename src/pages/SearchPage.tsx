@@ -21,6 +21,7 @@ import { findSupportedCity } from '../lib/locations';
 import { DAILY_SERVICE_TYPES, EXHIBITION_SERVICE_TYPES, SERVICE_CATEGORIES } from '../lib/serviceCategories';
 import { RouteLink } from '../components/RouteLink';
 import { readJourneyContext } from '../lib/journeyContext';
+import { getStage1Lesson } from '../lib/imparaContent';
 import { JourneyContextNotice } from '../components/ecosystem/ProfessionalBridge';
 
 interface ProResult {
@@ -134,6 +135,12 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
   const [sortMode, setSortMode] = useState<SortMode>(() => ['distance', 'experience', 'price'].includes(qs.get('sort') || '') ? qs.get('sort') as SortMode : 'relevance');
 
   const journey = readJourneyContext();
+  const sourceLesson = journey.source === 'impara' && journey.topic ? getStage1Lesson(journey.topic) : undefined;
+  const lessonReturn = !sport && !exhibitions && sourceLesson ? (
+    <RouteLink to={`/impara/stage-1/${sourceLesson.slug}?sezione=aiuto`} className="pc-lesson-return">
+      Torna alla lezione
+    </RouteLink>
+  ) : null;
   const typeFilter = sport ? 'trainer' : qs.get('type') || (exhibitions ? 'groomer' : 'trainer');
   const unsupportedCategory = !sport && !(exhibitions ? EXHIBITION_SERVICE_TYPES : DAILY_SERVICE_TYPES).some(type => type === typeFilter);
   const trainingSearch = !sport && !exhibitions && typeFilter === 'trainer';
@@ -505,20 +512,24 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               </div>
             ) : loadError ? (
               <div role="alert" className="bg-rose-50 rounded-2xl border border-rose-200 p-8 text-rose-700">
-                <p>{loadError}</p><button type="button" className="pc-search-retry mt-3 font-semibold underline" onClick={retrySearch}>Riprova</button>
+                <p>{loadError}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4">
+                  <button type="button" className="pc-search-retry font-semibold underline" onClick={retrySearch}>Riprova</button>
+                  {lessonReturn}
+                </div>
               </div>
             ) : editorialService ? (
-              <EmptyDailySearch service={editorialService} address={addressFilter} onChangeZone={changeZone} />
+              <EmptyDailySearch service={editorialService} address={addressFilter} onChangeZone={changeZone} lessonReturn={lessonReturn} />
             ) : filtered.length === 0 ? (
               <section className="pc-card pc-no-results" aria-label="Nessun risultato">
                 <h3>{activeFilterChips.length ? 'Nessun risultato con questi filtri' : 'Nessun risultato per questa ricerca'}</h3>
                 <p>{activeFilterChips.length ? 'Allarga la ricerca mantenendo il servizio e la zona, oppure prova un altro comune.' : 'Prova un altro comune o scegli un altro servizio o disciplina.'}</p>
                 <div><button type="button" onClick={changeZone} className="pc-btn pc-btn-primary">Cambia zona</button>
-                {activeFilterChips.length > 0 && <button type="button" className="pc-btn pc-btn-secondary" onClick={resetFilters}>Azzera filtri</button>}</div>
+                {activeFilterChips.length > 0 && <button type="button" className="pc-btn pc-btn-secondary" onClick={resetFilters}>Azzera filtri</button>}{lessonReturn}</div>
               </section>
             ) : (
               <div className="grid gap-4">
-                {filtered.map((pro) => {
+                {filtered.map((pro, index) => {
                   const firstServizio = pro.matching_services?.[0];
                   const serviceType =
                     firstServizio?.service_type || pro.professional_type || '';
@@ -526,11 +537,28 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
                     SERVICE_CATEGORIES.find((category) => category.type === serviceType)?.title ||
                     serviceType ||
                     'Servizi per cani';
+                  const profileParams = new URLSearchParams(qs);
+                  if (sport) profileParams.set('context', 'sport');
+                  else if (exhibitions) profileParams.set('context', 'exhibitions');
+                  else profileParams.delete('context');
+                  profileParams.set('type', typeFilter);
+                  profileParams.set('max_price', String(maxPrice));
+                  profileParams.delete('min_rating');
+                  profileParams.set('subject', subjectFilter);
+                  profileParams.set('experience_step', String(experienceStep));
+                  profileParams.set('sort', sortMode);
+                  const profileLink = (
+                    <RouteLink to={`/p/${pro.id}?${profileParams}`} className="pc-btn pc-btn-primary w-full sm:w-auto lg:w-full justify-center group/cta">
+                      Vedi profilo e competenze
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+                    </RouteLink>
+                  );
+                  const showLessonReturn = index === 0 && lessonReturn != null;
 
                   return (
                     <article
                         key={pro.id}
-                        className="pc-card pc-card-interactive group relative overflow-hidden"
+                        className={`pc-card pc-card-interactive group relative overflow-hidden${showLessonReturn ? ' pc-lesson-result' : ''}`}
                       >
                         <div
                           aria-hidden="true"
@@ -538,7 +566,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
                         />
                         <div className="relative p-5 md:p-6 lg:p-7">
                           <div className="grid gap-5 md:grid-cols-[112px_minmax(0,1fr)] lg:grid-cols-[112px_minmax(0,1fr)_auto] md:gap-6">
-                            <div className="shrink-0">
+                            <div className="pc-result-photo shrink-0">
                               {pro.avatar_url ? (
                                 <div className="w-24 h-24 md:w-28 md:h-28 rounded-[1.35rem] overflow-hidden bg-white ring-1 ring-[var(--pc-line)] shadow-sm">
                                   <img
@@ -556,7 +584,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
                             </div>
 
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--pc-muted-600)]">
+                              <div className="pc-result-kind flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--pc-muted-600)]">
                                 <span className="inline-flex items-center gap-1.5 text-[var(--pc-forest-900)]">
                                   {getEntityKind(pro) === 'facility' ? (
                                     <Building2 className="w-3.5 h-3.5" />
@@ -583,6 +611,12 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
                               <h2 className="pc-display text-[1.8rem] md:text-[2.05rem] leading-tight font-semibold text-[var(--pc-ink-950)] mt-2">
                                 {pro.display_name || 'Professionista'}
                               </h2>
+                              {showLessonReturn && (
+                                <div className="mt-2 flex flex-wrap items-center gap-x-4">
+                                  {profileLink}
+                                  {lessonReturn}
+                                </div>
+                              )}
 
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 text-sm text-[var(--pc-muted-600)]">
                                 <span className="inline-flex items-center gap-1.5">
@@ -688,13 +722,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
 
                               </div>
 
-                              <RouteLink
-                                to={(() => { const params = new URLSearchParams(qs); if (sport) params.set('context', 'sport'); else if (exhibitions) params.set('context', 'exhibitions'); else params.delete('context'); params.set('type', typeFilter); params.set('max_price', String(maxPrice)); params.delete('min_rating'); params.set('subject', subjectFilter); params.set('experience_step', String(experienceStep)); params.set('sort', sortMode); return '/p/' + pro.id + (params.toString() ? `?${params}` : ''); })()}
-                                className="pc-btn pc-btn-primary w-full sm:w-auto lg:w-full justify-center group/cta"
-                              >
-                                Vedi profilo e competenze
-                                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-                              </RouteLink>
+                              {!showLessonReturn && profileLink}
                             </div>
                           </div>
                         </div>
