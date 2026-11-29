@@ -116,6 +116,7 @@ function initials(name: string): string {
 export function SearchPage({ sport = false, exhibitions = false }: { sport?: boolean; exhibitions?: boolean }) {
   const { path } = useRouter();
   const cityInput = useRef<HTMLInputElement>(null);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const changeZone = () => { const field=cityInput.current; if (field) {field.focus();field.select();field.scrollIntoView({block:'center'});} };
   const qs = new URLSearchParams(path.split('?')[1] || '');
   const bounded = (key: string, fallback: number, low: number, high: number) => {
@@ -310,6 +311,11 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
       ? 'vicino alla posizione selezionata'
       : filtered.length === 1 ? 'disponibile' : 'disponibili';
 
+  function retrySearch() {
+    resultsHeading.current?.focus();
+    setReloadKey(key => key + 1);
+  }
+
   return (
     <div className="pc-discovery min-h-screen bg-[var(--pc-bone-50)]">
       <div className="max-w-7xl mx-auto px-4 py-5 md:px-6 md:py-9">
@@ -458,7 +464,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
                 <div>
 
-                  <h2 id="esito-ricerca" tabIndex={-1} className="pc-display text-3xl md:text-4xl font-semibold text-[var(--pc-ink-950)] mt-2">
+                  <h2 ref={resultsHeading} id="esito-ricerca" tabIndex={-1} className="pc-display text-3xl md:text-4xl font-semibold text-[var(--pc-ink-950)] mt-2">
                     {loading || loadError || !filtered.length ? 'Risultati della ricerca' : `${resultsLabel} ${titleLocation}`}
                   </h2>
 
@@ -490,7 +496,8 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
             </div>
 
             <p role="status" className="sr-only">
-              {editorialService ? 'Ricerca completata senza risultati. Puoi scrivere alla redazione.' : ''}
+              {editorialService && 'Ricerca completata senza risultati. Puoi scrivere alla redazione.'}
+              {!loading && !loadError && filtered.length > 0 && `${resultsLabel} ${titleLocation}.`}
             </p>
             {loading ? (
               <div role="status" className="pc-card p-6">
@@ -498,7 +505,7 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               </div>
             ) : loadError ? (
               <div role="alert" className="bg-rose-50 rounded-2xl border border-rose-200 p-8 text-rose-700">
-                <p>{loadError}</p><button type="button" className="mt-3 font-semibold underline" onClick={() => setReloadKey(key => key + 1)}>Riprova</button>
+                <p>{loadError}</p><button type="button" className="pc-search-retry mt-3 font-semibold underline" onClick={retrySearch}>Riprova</button>
               </div>
             ) : editorialService ? (
               <EmptyDailySearch service={editorialService} address={addressFilter} onChangeZone={changeZone} />
