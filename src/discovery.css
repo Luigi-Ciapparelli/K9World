@@ -21,7 +21,12 @@
 .pc-no-results h3 {font-size:1.2rem;font-weight:700}
 .pc-no-results h3+p {color:var(--pc-muted-600);line-height:1.55;margin:.4rem 0 1rem}
 .pc-no-results>div {display:flex;gap:.7rem;flex-wrap:wrap}
+.pc-search-jump {display:none}
 @media(max-width:600px){
+  .pc-search-jump {display:block;min-height:44px;margin-top:6px}
+  .pc-search-jump a {display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--pc-forest-700);text-decoration:underline;text-underline-offset:.2em}
+  #esito-ricerca {scroll-margin-block-start:5.5rem}
+  #esito-ricerca:focus-visible {outline:2px solid var(--pc-forest-700);outline-offset:3px}
   .pc-search-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
   .pc-search-submit {width:100%;min-height:46px}
   .pc-discovery-heading {margin-bottom:.75rem}
