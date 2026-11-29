@@ -16,6 +16,7 @@ import { readTrainingFocus } from '../lib/trainerSpecializations';
 import { supabase } from '../lib/supabase';
 import { useRouter } from '../lib/RouterContext';
 import { SearchCard } from '../components/SearchCard';
+import { EmptyDailySearch } from '../components/EmptyDailySearch';
 import { findSupportedCity } from '../lib/locations';
 import { DAILY_SERVICE_TYPES, EXHIBITION_SERVICE_TYPES, SERVICE_CATEGORIES } from '../lib/serviceCategories';
 import { RouteLink } from '../components/RouteLink';
@@ -190,15 +191,15 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
 
       if (cancelled) return;
 
-      if (error) {
-        console.error('Public professional search error:', error);
+      if (error || !Array.isArray(data)) {
+        console.error('Public professional search error:', error ?? 'Unexpected result format');
         setPros([]);
         setLoadError('Impossibile caricare i professionisti in questo momento.');
         setLoading(false);
         return;
       }
 
-      const rows = ((data as unknown as ProResult[]) || []).map((pro) => ({
+      const rows = (data as unknown as ProResult[]).map((pro) => ({
         ...pro,
         matching_services: Array.isArray(pro.matching_services)
           ? pro.matching_services
@@ -285,6 +286,11 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
     setMaxPrice(200);
     setSortMode('relevance');
   };
+  // SearchCard includes address even when the user submits the search without a town.
+  const submittedSearch = addressFilter !== null || selectedCoordinates?.explicit || typeFilter === 'boarding';
+  const editorialService = submittedSearch && !loading && !loadError && !filtered.length &&
+    !sport && !exhibitions && !activeFilterChips.length && trainingFocus === 'companion' &&
+    (typeFilter === 'trainer' || typeFilter === 'boarding') ? typeFilter : null;
   const resultsLabel =
     filtered.length === 1
       ? subjectFilter === 'facility'
@@ -478,6 +484,9 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               )}
             </div>
 
+            <p role="status" className="sr-only">
+              {editorialService ? 'Ricerca completata senza risultati. Puoi scrivere alla redazione.' : ''}
+            </p>
             {loading ? (
               <div role="status" className="pc-card p-6">
                 Caricamento dei risultati…
@@ -486,6 +495,8 @@ export function SearchPage({ sport = false, exhibitions = false }: { sport?: boo
               <div role="alert" className="bg-rose-50 rounded-2xl border border-rose-200 p-8 text-rose-700">
                 <p>{loadError}</p><button type="button" className="mt-3 font-semibold underline" onClick={() => setReloadKey(key => key + 1)}>Riprova</button>
               </div>
+            ) : editorialService ? (
+              <EmptyDailySearch service={editorialService} address={addressFilter} onChangeZone={changeZone} />
             ) : filtered.length === 0 ? (
               <section className="pc-card pc-no-results" aria-label="Nessun risultato">
                 <h3>{activeFilterChips.length ? 'Nessun risultato con questi filtri' : 'Nessun risultato per questa ricerca'}</h3>
