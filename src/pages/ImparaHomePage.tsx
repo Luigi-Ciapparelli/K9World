@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Clock3, Download, Leaf, NotebookPen, Searc
 import { STAGE_1_LESSONS, STAGE_1_MODULES } from '../lib/imparaContent';
 import { downloadText, emptyProgress, lessonStatus, normalizeProgress, notebookText } from '../lib/imparaProgress';
 import { useImparaProgress } from '../lib/useImparaProgress';
+import { withJourneyContext } from '../lib/journeyContext';
 import { RouteLink } from '../components/RouteLink';
 import { useRouter } from '../lib/RouterContext';
 import '../impara.css';
@@ -72,7 +73,9 @@ export function ImparaHomePage() {
       </section>
       <EnciTrainerGuide />
       <section className="im-notebook" aria-labelledby="notebook-title"><NotebookPen size={30}/><div><p className="im-eyebrow">DALLE LEZIONI ALLA TUA GIORNATA</p><h2 id="notebook-title">Il tuo quaderno di osservazione.</h2><p>Raccogli appunti, casi e domande durante le attività. Puoi scaricarli e portarli a un professionista. Restano in questo browser: chi usa lo stesso dispositivo può leggerli.</p>
-        <div className="im-actions"><button className="im-button secondary" onClick={()=>downloadText('PortaleCinofilo-il-mio-quaderno.txt',notebookText(progress))}><Download size={17}/>Scarica il quaderno</button><button className="im-link" onClick={()=>navigate('/search?type=trainer&from=impara')}>Trova un addestratore<ArrowRight size={16}/></button></div>
+        <div className="im-actions"><button className="im-button secondary" onClick={()=>downloadText('PortaleCinofilo-il-mio-quaderno.txt',notebookText(progress))}><Download size={17}/>Scarica il quaderno</button>
+          <RouteLink className="im-link" to={withJourneyContext('/search?type=trainer', { source: 'impara' })}>Trova un addestratore<ArrowRight size={16} aria-hidden="true" /></RouteLink>
+        </div>
         <details className="im-storage"><summary>Gestisci progressi e backup</summary><p>I progressi non sono sincronizzati con un account. Per spostarli su un altro browser esporta il backup e importalo lì. Cancellare i dati del browser può eliminarli.</p><div className="im-actions"><button className="im-button secondary" onClick={()=>downloadText('PortaleCinofilo-progressi.json',JSON.stringify({format:'portalecinofilo-impara-backup',exportedAt:new Date().toISOString(),progress},null,2),'application/json')}><Download size={16}/>Esporta backup</button><button className="im-button secondary" onClick={()=>upload.current?.click()}><Upload size={16}/>Importa backup</button><button className="im-link" onClick={()=>setReset(!reset)}>Azzera il percorso</button></div><input ref={upload} type="file" accept=".json,application/json" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void restore(file);e.target.value='';}}/>
           {reset && <div className="im-notice"><p>Vuoi cancellare appunti e progressi da questo browser? Esporta prima un backup se vuoi conservarli.</p><div className="im-actions"><button className="im-button secondary" onClick={()=>setReset(false)}>Annulla</button><button className="im-button" onClick={()=>{update(()=>emptyProgress());setReset(false);setMessage('Appunti e progressi azzerati.');}}>Conferma azzeramento</button></div></div>}
           {message && <p role="status">{message}</p>}
