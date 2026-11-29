@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { cityLabel, loadItalianCities, normalizeCitySearch, type ItalianCity } from '../lib/italianCities';
 import { PRIVACY_CONTACT as editorialEmail } from '../lib/legalNotices';
 import { RouteLink } from './RouteLink';
@@ -7,6 +7,7 @@ type Props = {
   service: 'trainer' | 'boarding';
   address: string | null;
   onChangeZone: () => void;
+  lessonReturn?: ReactNode;
 };
 
 function municipalityLabel(cities: ItalianCity[], address: string | null) {
@@ -17,7 +18,7 @@ function municipalityLabel(cities: ItalianCity[], address: string | null) {
   return cities.find(city => normalizeCitySearch(city.name) === query)?.name ?? '';
 }
 
-export function EmptyDailySearch({ service, address, onChangeZone }: Props) {
+export function EmptyDailySearch({ service, address, onChangeZone, lessonReturn }: Props) {
   const [cities, setCities] = useState<ItalianCity[]>([]);
   useEffect(() => {
     if (!address?.trim()) return;
@@ -47,8 +48,9 @@ export function EmptyDailySearch({ service, address, onChangeZone }: Props) {
     <p>Puoi chiedere informazioni alla redazione di PortaleCinofilo. Si aprirà una bozza nella tua app di posta, indirizzata a <span className="inline-block max-w-full break-words">{editorialEmail}</span>.</p>
     <div>
       <a className="pc-btn pc-btn-primary" href={draft}>Scrivi alla redazione</a>
+      {lessonReturn}
       <button type="button" className="pc-btn pc-btn-secondary" onClick={onChangeZone}>Cambia zona</button>
-      <RouteLink to="/impara" className="underline">Esplora Impara</RouteLink>
+      {!lessonReturn && <RouteLink to="/impara" className="underline">Esplora Impara</RouteLink>}
     </div>
   </section>;
 }
