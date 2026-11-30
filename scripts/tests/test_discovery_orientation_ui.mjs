@@ -120,7 +120,7 @@ try{
     await p.goto(base + '/search?type=trainer&address=');
     await empty().waitFor();
   }
-  const city=p.getByRole('textbox',{name:/Città o zona/});
+  const city=p.getByRole('combobox',{name:/Città o zona/});
   const inputBounds=await city.boundingBox(),gpsBounds=await p.getByRole('button',{name:'Usa la mia posizione'}).boundingBox();
   assert.ok(inputBounds.y+inputBounds.height<=gpsBounds.y,'GPS must not overlap city field');
   assert.ok(inputBounds.width>=200,'long town names get usable horizontal space');
@@ -159,6 +159,87 @@ try{
   await p.getByRole('status').filter({ hasText: /^1 risultato vicino a Zona temporanea\.$/ }).waitFor();
   assert.ok(await resultsHeading.evaluate(node => node === document.activeElement));
   assert.equal(await p.getByLabel('Ordina per').count(), 0);
+  response = 'empty';
+  await p.goto(base + '/search?type=trainer&address=Rimini');
+  await empty().getByRole('heading', {name:/Rimini/}).waitFor();
+  const suggestions = p.getByLabel('Comuni suggeriti');
+  assert.equal(await suggestions.isVisible(), false, 'A town from the URL does not open suggestions');
+  await empty().getByRole('button', {name:'Cambia zona'}).click();
+  assert.equal(await suggestions.isVisible(), false, 'Focusing the existing town does not open suggestions');
+  await city.fill('Santarcang');
+  const choice = suggestions.getByRole('option', {name:/Santarcangelo di Romagna/});
+  await choice.waitFor();
+  await city.press('Tab');
+  assert.ok(await choice.evaluate(el => el === document.activeElement));
+  await choice.press('Escape');
+  assert.equal(await suggestions.isVisible(), false);
+  assert.equal(await city.inputValue(), 'Santarcang');
+  assert.ok(await city.evaluate(el => el === document.activeElement));
+  await city.press('End');
+  await city.press('e');
+  await choice.waitFor();
+  await city.press('Tab');
+  await choice.press('Enter');
+  assert.match(await city.inputValue(), /^Santarcangelo di Romagna \(RN\)$/);
+  assert.equal(await suggestions.isVisible(), false);
+  assert.ok(await city.evaluate(el => el === document.activeElement));
+  const submit = p.getByRole('button', {name:'Cerca',exact:true});
+  await submit.click();
+  await p.waitForURL(url => url.searchParams.get('address') === 'Santarcangelo di Romagna (RN)' && url.searchParams.has('lat'));
+  await city.fill('Pennabilli');
+  await suggestions.getByRole('option', {name:/Pennabilli/}).waitFor();
+  if (width === 375) await submit.tap(); else await submit.click();
+  await p.waitForURL(url => url.searchParams.get('address') === 'Pennabilli');
+  assert.equal(await suggestions.isVisible(), false, 'First click or tap submits even when the inline list is open');
+  await p.goBack();
+  await empty().getByRole('heading', {name:/Santarcangelo di Romagna/}).waitFor();
+  assert.equal(await suggestions.isVisible(), false, 'Returning to a previous search keeps the list closed');
+  await city.fill('San');
+  await city.press('Escape');
+  await city.press('ArrowUp');
+  const selected = suggestions.getByRole('option', {selected:true});
+  assert.equal(await city.getAttribute('aria-activedescendant'), await selected.getAttribute('id'));
+  assert.equal(await selected.getAttribute('id'), await suggestions.getByRole('option').last().getAttribute('id'));
+  assert.ok(await selected.evaluate(el => {
+    const list = el.parentElement.getBoundingClientRect(), row = el.getBoundingClientRect(), style = getComputedStyle(el);
+    return row.top >= list.top && row.bottom <= list.bottom && parseFloat(style.outlineWidth) >= 2 && parseFloat(style.outlineOffset) < 0;
+  }), 'The last option and its inset outline must be visible inside the scrollable list');
+  await city.press('ArrowDown');
+  assert.equal(await selected.getAttribute('id'), await suggestions.getByRole('option').first().getAttribute('id'));
+  await city.press('Tab');
+  assert.ok(await selected.evaluate(el => el === document.activeElement));
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await selected.getAttribute('id'), await suggestions.getByRole('option').nth(1).getAttribute('id'));
+  assert.ok(await selected.evaluate(el => el === document.activeElement));
+  await p.keyboard.press('Escape');
+  for (const term of ['Castro','Cesenat']) {
+    await city.fill(term);
+    const request = p.waitForRequest(r => r.url().endsWith('/search_public_professionals') && r.method() === 'POST');
+    await city.press('Enter');
+    const body = (await request).postDataJSON();
+    assert.equal(body.p_zone_text, term);
+    assert.equal(body.p_lat, null);
+    assert.equal(body.p_lng, null);
+    assert.equal(new URL(p.url()).searchParams.has('lat'), false);
+  }
+  for (const [province, lat, lng] of [['BG',45.8038035,10.0669787],['LE',40.0081838,18.4255237]]) {
+    await city.fill('Castro');
+    const target = suggestions.getByRole('option', {name:new RegExp('^Castro \\(' + province + '\\)')});
+    if (province === 'BG') await target.click();
+    else {
+      await city.press('ArrowDown');
+      await city.press('ArrowDown');
+      assert.equal(await city.getAttribute('aria-activedescendant'), await target.getAttribute('id'));
+      await city.press('Enter');
+    }
+    assert.equal(await city.inputValue(), 'Castro (' + province + ')');
+    const request = p.waitForRequest(r => r.url().endsWith('/search_public_professionals') && r.method() === 'POST');
+    await submit.click();
+    const body = (await request).postDataJSON();
+    assert.equal(body.p_lat, lat);
+    assert.equal(body.p_lng, lng);
+    assert.equal(body.p_zone_text, null);
+  }
   await p.goto(base+'/sport');await p.getByLabel('Disciplina sportiva').selectOption('obedience');await Promise.all([p.waitForResponse(r=>r.url().endsWith('/search_sport_professionals')&&r.request().postDataJSON()?.p_discipline_id==='obedience'),p.getByRole('button',{name:'Trova addestratore per disciplina'}).click()]);assert.equal(query.body.p_discipline_id,'obedience');
   await p.goto(base+'/esposizioni');await p.getByRole('button',{name:'Handler per esposizioni'}).click();await Promise.all([p.waitForResponse(r=>r.url().endsWith('/search_exhibition_professionals')&&r.request().postDataJSON()?.p_service_type==='handler'),p.getByRole('button',{name:'Cerca',exact:true}).click()]);
   await p.goto(base+'/impara');await p.getByRole('button',{name:'Inizia dalle basi'}).click();const first=p.locator('.im-reading h2').first(),outline=p.locator('.im-outline');
