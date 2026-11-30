@@ -1,17 +1,18 @@
 export type SupportedCity = {
   name: string;
+  province?: string;
   lat: number;
   lng: number;
 };
 
 export const SUPPORTED_CITIES: SupportedCity[] = [
-  { name: 'Rimini', lat: 44.0678, lng: 12.5695 },
-  { name: 'Riccione', lat: 43.9994, lng: 12.6561 },
-  { name: 'Cattolica', lat: 43.9633, lng: 12.7386 },
-  { name: 'Misano Adriatico', lat: 43.9775, lng: 12.6983 },
-  { name: 'Coriano', lat: 43.9697, lng: 12.6003 },
-  { name: 'Santarcangelo di Romagna', lat: 44.0633, lng: 12.4464 },
-  { name: 'Cesena', lat: 44.1391, lng: 12.2431 },
+  { name: 'Rimini', province: 'RN', lat: 44.0678, lng: 12.5695 },
+  { name: 'Riccione', province: 'RN', lat: 43.9994, lng: 12.6561 },
+  { name: 'Cattolica', province: 'RN', lat: 43.9633, lng: 12.7386 },
+  { name: 'Misano Adriatico', province: 'RN', lat: 43.9775, lng: 12.6983 },
+  { name: 'Coriano', province: 'RN', lat: 43.9697, lng: 12.6003 },
+  { name: 'Santarcangelo di Romagna', province: 'RN', lat: 44.0633, lng: 12.4464 },
+  { name: 'Cesena', province: 'FC', lat: 44.1391, lng: 12.2431 },
   { name: 'San Marino', lat: 43.9424, lng: 12.4578 },
 ];
 
@@ -48,8 +49,9 @@ export function findSupportedCity(input: string | null): SupportedCity | null {
   const normalized = input.trim().toLowerCase();
 
   return (
-    SUPPORTED_CITIES.find((city) =>
-      normalized.includes(city.name.toLowerCase())
+    SUPPORTED_CITIES.find(city =>
+      normalized === city.name.toLowerCase() ||
+      (city.province && normalized === `${city.name} (${city.province})`.toLowerCase())
     ) || null
   );
 }
