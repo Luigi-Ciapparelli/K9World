@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import '../discovery.css';
 import {
   Home,
@@ -13,6 +13,8 @@ import {
 import { readTrainingFocus, TRAINING_ACTIVITIES, type TrainingFocus } from '../lib/trainerSpecializations';
 import { useSportDisciplines } from '../lib/sportSearch';
 import { useRouter } from '../lib/RouterContext';
+import { useComboboxDismiss } from '../lib/useComboboxDismiss';
+import { useVisibleOption } from '../lib/useVisibleOption';
 import { cityLabel, loadItalianCities, normalizeCitySearch, type ItalianCity } from '../lib/italianCities';
 import type { ServiceCategoryType } from '../lib/serviceCategories';
 
@@ -34,6 +36,15 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
   const { path, navigate } = useRouter();
   const [service, setServizio] = useState<ServiceCategoryType>(exhibitions ? 'groomer' : 'trainer');
   const [address, setAddress] = useState('');
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [highlight, setHighlight] = useState(-1);
+  const optionsId = useId();
+  const cityField = useRef<HTMLDivElement>(null);
+  const dismissCities = useCallback(() => {
+    setSuggestionsOpen(false);
+    setHighlight(-1);
+  }, []);
+  useComboboxDismiss(suggestionsOpen, cityField, dismissCities);
   const geoRequest = useRef<symbol | null>(null);
   const [locationMessage, setLocationMessage] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
@@ -61,12 +72,13 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
     setDiscipline(params.get('discipline') || '');
     setTrainingFocus(readTrainingFocus(params.get('training')) || 'companion');
     setAddress(nextAddress);
+    dismissCities();
     setSelectedCity(null);
     setGpsCoords(hasCoords ? { lat, lng } : null);
     setLocationAccuracy(null);
     setLocationMessage(''); setLocationLoading(false);
     return () => { geoRequest.current = null; };
-  }, [path, sport, exhibitions]);
+  }, [path, sport, exhibitions, dismissCities]);
 
   useEffect(() => {
     let active = true;
@@ -87,13 +99,13 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
   const suggestions = useMemo(() => {
     const needle = normalizeCitySearch(address);
 
-    if (needle.length < 2 || selectedCity || gpsCoords) return [];
+    if (needle.length < 2) return [];
 
     return cities
       .filter((city) =>
         normalizeCitySearch(
           `${city.name} ${city.province} ${city.region}`
-        ).includes(needle)
+        ).includes(needle) || normalizeCitySearch(cityLabel(city)) === needle
       )
       .sort((a, b) => {
         const aStarts = normalizeCitySearch(a.name).startsWith(needle);
@@ -103,20 +115,64 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
         return a.name.localeCompare(b.name, 'it');
       })
       .slice(0, 8);
-  }, [address, cities, selectedCity, gpsCoords]);
+  }, [address, cities]);
+
+  const listOpen = suggestionsOpen && suggestions.length > 0;
+  const activeCity = listOpen ? suggestions[highlight] : undefined;
+  const optionId = (city: ItalianCity) => optionsId + '-' + city.code;
+  const activeId = activeCity ? optionId(activeCity) : undefined;
+  useVisibleOption(activeId);
+
+  function chooseCity(city: ItalianCity, focusInput: boolean) {
+    geoRequest.current = null;
+    setAddress(cityLabel(city));
+    setSelectedCity(city);
+    setGpsCoords(null);
+    setLocationLoading(false);
+    setLocationAccuracy(null);
+    setLocationMessage('');
+    if (focusInput) cityField.current?.querySelector('input')?.focus();
+    dismissCities();
+  }
+
+  function handleCityKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.nativeEvent.isComposing) return;
+    const input = cityField.current?.querySelector('input');
+    const inInput = event.target === input;
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && suggestions.length) {
+      event.preventDefault();
+      const last = suggestions.length - 1;
+      const next = event.key === 'ArrowDown'
+        ? (highlight + 1) % suggestions.length : (highlight <= 0 ? last : highlight - 1);
+      setSuggestionsOpen(true);
+      setHighlight(next);
+      if (!inInput) document.getElementById(optionId(suggestions[next]))?.focus({preventScroll:true});
+    } else if (event.key === 'Escape' && listOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      input?.focus();
+      dismissCities();
+    } else if (inInput && activeCity && event.key === 'Enter') {
+      event.preventDefault();
+      chooseCity(activeCity, true);
+    } else if (inInput && activeId && event.key === 'Tab' && !event.shiftKey) {
+      event.preventDefault();
+      document.getElementById(activeId)?.focus({preventScroll:true});
+    }
+  }
 
   const handleCerca = (focusOverride?: TrainingFocus) => {
+    dismissCities();
     let city = selectedCity;
 
     if (!city && address.trim()) {
       const needle = normalizeCitySearch(address);
 
-      city =
-        cities.find(
-          (candidate) =>
-            normalizeCitySearch(cityLabel(candidate)) === needle ||
-            normalizeCitySearch(candidate.name) === needle
-        ) || null;
+      const matches = cities.filter(candidate =>
+        normalizeCitySearch(cityLabel(candidate)) === needle ||
+        normalizeCitySearch(candidate.name) === needle
+      );
+      city = matches.length === 1 ? matches[0] : null;
     }
 
     const coords =
@@ -152,6 +208,7 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
   };
 
   const handleUseLocation = () => {
+    dismissCities();
     const sequence = Symbol(); geoRequest.current = sequence;
     if (!navigator.geolocation) {
       setLocationMessage('La posizione non è disponibile. Puoi scrivere il comune.'); return;
@@ -220,18 +277,31 @@ export function SearchCard({ compact = false, sport = false, exhibitions = false
       </div>}
       <label htmlFor="search-address" className="pc-search-city-label">Città o zona <span>(facoltativa)</span></label>
       <div className="pc-search-fields">
-        <div className="pc-search-city-group">
+        <div className="pc-search-city-group" ref={cityField} onKeyDown={handleCityKey}>
           <div className="pc-search-city-field"><MapPin aria-hidden="true" size={18}/>
             <input id="search-address" ref={cityInputRef} name="address" type="text" autoComplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls={optionsId} aria-activedescendant={activeId}
               placeholder="Es. Polignano a Mare" value={address} maxLength={120}
-              onChange={e => {geoRequest.current = null;setAddress(e.target.value);setSelectedCity(null);setGpsCoords(null);setLocationLoading(false);setLocationAccuracy(null);setLocationMessage('');}} />
+              onChange={event => {
+                geoRequest.current = null;
+                setAddress(event.target.value);
+                setSelectedCity(null);
+                setGpsCoords(null);
+                setLocationLoading(false);
+                setLocationAccuracy(null);
+                setLocationMessage('');
+                setSuggestionsOpen(true);
+                setHighlight(-1);
+              }} />
           </div>
-          {suggestions.length > 0 && <div className="pc-city-options" aria-label="Comuni suggeriti">
-            {suggestions.map(city => <button key={city.code} type="button"
-              onClick={() => {setAddress(cityLabel(city));setSelectedCity(city);setGpsCoords(null);}}>
+          <div id={optionsId} role="listbox" hidden={!listOpen} className="pc-city-options" aria-label="Comuni suggeriti">
+            {suggestions.map((city,index) => <button key={city.code} type="button" role="option"
+              id={optionId(city)} aria-selected={listOpen && index === highlight}
+              onFocus={() => setHighlight(index)}
+              onClick={event => chooseCity(city, event.detail === 0)}>
               <strong>{city.name}</strong> <span>({city.province}) · {city.region}</span>
             </button>)}
-          </div>}
+          </div>
         </div>
         <button type="submit" className="pc-btn pc-btn-primary pc-search-submit"><Search size={18} aria-hidden="true" />{sport ? 'Trova addestratore per disciplina' : 'Cerca'}</button>
       </div>
