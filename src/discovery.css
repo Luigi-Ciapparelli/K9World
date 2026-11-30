@@ -14,6 +14,12 @@
 .pc-city-options {border:1px solid var(--pc-line);border-radius:.7rem;margin:.3rem 0;max-height:13rem;overflow:auto}
 .pc-city-options button {display:block;min-height:44px;width:100%;padding:.65rem .85rem;text-align:left}
 .pc-city-options button:hover {background:var(--pc-forest-100)}
+.pc-city-options[hidden] {display:none}
+.pc-city-options [role=option][aria-selected=true],
+.pc-city-options [role=option]:focus-visible {
+  outline:2px solid var(--pc-forest-700);outline-offset:-3px;
+  background:var(--pc-forest-100);color:var(--pc-forest-900);
+}
 .pc-search-position {display:flex;column-gap:.7rem;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--pc-muted-600)}
 .pc-search-position button {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;color:var(--pc-forest-700);text-decoration:underline;text-underline-offset:.18em;font-weight:630}
 .pc-discovery-search [aria-pressed=true] {border-style:solid}
