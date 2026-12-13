@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ClientPortrait, useClientPortraits } from '../../components/ClientPortrait';
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
+import { useBookingDetails } from '../../lib/useBookingDetails';
 import { useRouter } from '../../lib/RouterContext';
 import { supabase } from '../../lib/supabase';
 import { ProLayout } from './ProLayout';
@@ -171,7 +172,9 @@ function CalendarContent() {
   const monthEvents = [...visible.map(b => ({ ...b, label: [b.client_name,b.service_name,instructors.rows[b.id]?.instructor_name].filter(Boolean).join(' · '), key: 'web-'+b.id })),
     ...visibleManual.map(a => ({ ...a, label: [a.dog_label,a.service_name,a.instructor_name].filter(Boolean).join(' · '), key:'manual-'+a.id }))].sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at));
   const selectedBookings = visible.filter((booking) => bookingOnDay(booking, selected));
-  const portraits = useClientPortraits([], selectedBookings.map(booking => booking.id), reload);
+  const selectedBookingIds = selectedBookings.map(booking => booking.id);
+  const portraits = useClientPortraits([], selectedBookingIds, reload);
+  const details = useBookingDetails(selectedBookingIds, reload);
   const selectedPeriods = schedule?.periods.filter((period) => period.start_date <= selected && period.end_date >= selected) || [];
   const legend = Array.from(new Map([...bookings, ...manual.rows].map((booking) => [booking.service_id || 'deleted', booking])).entries());
 
@@ -286,8 +289,20 @@ function CalendarContent() {
         if (entry.kind==='manual') { const a=entry.appointment; return <article key={'manual-'+a.id} className="pg-manual-card" style={{borderLeftColor:serviceColor(a.calendar_color)}}>
           <div><small>Segnato in agenda</small><h3>{a.service_name}{a.dog_label ? ' · '+a.dog_label : ''}</h3><p>{calendarDateTime(a.start_at)} – {calendarDateTime(a.end_at)}{a.instructor_name ? ' · '+a.instructor_name : ''}</p></div>
           <div className="flex flex-wrap items-center gap-2"><a href="/impara/esercizi" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">Apri gli esercizi pubblici</a><button type="button" className="pg-agenda-secondary" onClick={()=>setEditing(a)}>Modifica</button></div></article>; }
-        const booking=entry.booking; return <article key={booking.id} className="rounded-2xl border border-stone-200 border-l-4 bg-white p-5" style={{ borderLeftColor: serviceColor(booking.calendar_color) }}>
+        const booking = entry.booking;
+        const detail = details.rows[booking.id];
+        return <article key={booking.id} className="rounded-2xl border border-stone-200 border-l-4 bg-white p-5" style={{ borderLeftColor: serviceColor(booking.calendar_color) }}>
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold flex items-center gap-3"><ClientPortrait src={portraits[booking.id]} name={booking.client_name} />{booking.client_name}</h3><p className="mt-1 text-sm">{booking.service_name}</p></div><StatusBadge status={booking.status} /></div>
+        {detail ? (
+          <div className="mt-2 break-words text-sm">
+            <p><strong>{detail.dog_names.length > 1 ? 'Cani' : 'Cane'}:</strong> {detail.dog_names.join(', ') || 'Dato non disponibile'}</p>
+            {detail.dogs_unavailable && detail.dog_names.length > 0 && <p>Alcuni nomi non sono disponibili per questa prenotazione.</p>}
+          </div>
+        ) : details.loading ? (
+          <p className="mt-2 text-sm" role="status">Caricamento dati del cane.</p>
+        ) : (
+          <p className="mt-2 text-sm">Dati del cane non disponibili. <button type="button" className="underline" onClick={details.retry}>Riprova dettagli</button></p>
+        )}
         <p className="mt-3 text-sm text-stone-600">{calendarDateTime(booking.start_at)} – {calendarDateTime(booking.end_at)} · {Number(booking.price || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })}</p>
         <div className="mt-3 rounded-xl bg-stone-50 p-3"><p className="text-xs font-bold text-stone-600">Note del cliente</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{booking.notes?.trim() || 'Nessuna nota inserita.'}</p></div>
         <BookingInstructor row={instructors.rows[booking.id]} professional onSaved={instructors.reload} />
